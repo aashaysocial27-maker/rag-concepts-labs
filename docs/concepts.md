@@ -40,31 +40,31 @@ Generated from `raglab/concepts.py`.
 
 | RAG concept | Builds on (LLM track) | How |
 |---|---|---|
-| 1 · Data collection & ingestion | LLM 14 · Hallucinations | a model can't be grounded on a document nobody collected: missing or stale documents bring back hallucinations |
-| 2 · Document parsing | LLM 1 · Tokenization | parsing junk (page footers, cookie banners) is tokens you pay for and the model has to read past |
-| 3 · Chunking strategies | LLM 4 · Context window | chunks exist because the whole library can't fit in the context window |
-| 3 · Chunking strategies | LLM 12 · Token pricing | every chunk you send is input tokens on the bill |
-| 4 · Embeddings | LLM 1 · Tokenization | an embedding model reads tokens too, and has its own input limit |
-| 4 · Embeddings | LLM 15 · Grounding with IDs | LLM Lab 6, Part E met embeddings as 'search by meaning' to find the article to ground on |
-| 5 · Cosine similarity | LLM 3 · Self-attention | the same dot product that attention uses to decide which tokens matter |
-| 6 · Vector databases | LLM 16 · Model selection | choose a vector database the way you chose a model: hard requirements first, then test |
-| 7 · pgvector | LLM 21 · Open vs closed models | like running an open model yourself: your data stays in your own database |
-| 8 · Metadata filtering | LLM 7 · System prompts | the system prompt says what the assistant may do; filters decide what it may read |
-| 8 · Metadata filtering | LLM 15 · Grounding with IDs | grounding on trusted sources only: LLM Lab 6's injection defence, done in the search |
-| 9 · BM25 | LLM 13 · Token estimation | BM25 counts words, the way token estimation counts characters: simple, fast, surprisingly good |
-| 10 · Hybrid search | LLM 15 · Grounding with IDs | LLM Lab 6, Part E combined keyword and meaning search with the same fusion (RRF) |
-| 11 · Reranking | LLM 16 · Model selection | a reranker is a small model judging relevance, like LLM Lab 1's AI grader judging answers |
-| 12 · Agentic RAG | LLM 19 · Reasoning models | a reasoning model deciding when to search again is thinking spent on retrieval |
-| 12 · Agentic RAG | LLM 9 · Structured outputs | the model's decision (search or answer, and what) comes back as structured output |
-| 13 · Citations | LLM 15 · Grounding with IDs | grounding with IDs (LLM 15): RAG supplies the IDs, and the guard checks each claim |
-| 13 · Citations | LLM 14 · Hallucinations | a citation to the wrong chunk is still a hallucination, with a footnote |
-| 14 · Recall@k | LLM 16 · Model selection | the test set and 'how sure can you be?' from LLM Lab 1, applied to search instead of answers |
-| 15 · HNSW indexes | LLM 25 · Quantization | like quantization: a little less exact for a lot faster; test that the right chunk is still found |
-| 16 · Query rewriting | LLM 6 · Prompt engineering | prompt engineering for the search engine: a clear, complete question finds better chunks |
-| 16 · Query rewriting | LLM 4 · Context window | the conversation history (context window) holds what 'and will I be told?' refers to |
-| 17 · HyDE | LLM 14 · Hallucinations | a hallucinated answer, used on purpose: it sounds like the document, so it finds the document |
-| 18 · Contextual retrieval | LLM 10 · Prompt caching | prompt caching makes writing a prefix for 30,000 chunks affordable (the document is the cached part) |
-| 18 · Contextual retrieval | LLM 12 · Token pricing | the prefix adds tokens to every chunk you index and send |
-| 19 · Parent-child chunking | LLM 4 · Context window | small chunks to search precisely, the bigger section to answer: spending the context window well |
-| 20 · GraphRAG | LLM 9 · Structured outputs | entities and relationships are extracted with structured outputs |
-| 21 · MRR & nDCG | LLM 16 · Model selection | a score you can compare between versions, like accuracy on the LLM test set, with its range |
+| 1 · Data collection & ingestion | [LLM 14 · Hallucinations](https://colab.research.google.com/github/aashaysocial27-maker/llm-concepts-labs/blob/main/notebooks/06_check_the_answer.ipynb) (LLM Lab 6) | a model can't be grounded on a document nobody collected: missing or stale documents bring back hallucinations |
+| 2 · Document parsing | [LLM 1 · Tokenization](https://colab.research.google.com/github/aashaysocial27-maker/llm-concepts-labs/blob/main/notebooks/03_count_and_price.ipynb) (LLM Lab 3) | parsing junk (page footers, cookie banners) is tokens you pay for and the model has to read past |
+| 3 · Chunking strategies | [LLM 4 · Context window](https://colab.research.google.com/github/aashaysocial27-maker/llm-concepts-labs/blob/main/notebooks/03_count_and_price.ipynb) (LLM Lab 3) | chunks exist because the whole library can't fit in the context window |
+| 3 · Chunking strategies | [LLM 12 · Token pricing](https://colab.research.google.com/github/aashaysocial27-maker/llm-concepts-labs/blob/main/notebooks/03_count_and_price.ipynb) (LLM Lab 3) | every chunk you send is input tokens on the bill |
+| 4 · Embeddings | [LLM 1 · Tokenization](https://colab.research.google.com/github/aashaysocial27-maker/llm-concepts-labs/blob/main/notebooks/03_count_and_price.ipynb) (LLM Lab 3) | an embedding model reads tokens too, and has its own input limit |
+| 4 · Embeddings | [LLM 15 · Grounding with IDs](https://colab.research.google.com/github/aashaysocial27-maker/llm-concepts-labs/blob/main/notebooks/06_check_the_answer.ipynb) (LLM Lab 6) | LLM Lab 6, Part E met embeddings as 'search by meaning' to find the article to ground on |
+| 5 · Cosine similarity | [LLM 3 · Self-attention](https://colab.research.google.com/github/aashaysocial27-maker/llm-concepts-labs/blob/main/notebooks/04_model_reads_it.ipynb) (LLM Lab 4) | the same dot product that attention uses to decide which tokens matter |
+| 6 · Vector databases | [LLM 16 · Model selection](https://colab.research.google.com/github/aashaysocial27-maker/llm-concepts-labs/blob/main/notebooks/01_choose_the_model.ipynb) (LLM Lab 1) | choose a vector database the way you chose a model: hard requirements first, then test |
+| 7 · pgvector | [LLM 21 · Open vs closed models](https://colab.research.google.com/github/aashaysocial27-maker/llm-concepts-labs/blob/main/notebooks/01_choose_the_model.ipynb) (LLM Lab 1) | like running an open model yourself: your data stays in your own database |
+| 8 · Metadata filtering | [LLM 7 · System prompts](https://colab.research.google.com/github/aashaysocial27-maker/llm-concepts-labs/blob/main/notebooks/02_build_the_prompt.ipynb) (LLM Lab 2) | the system prompt says what the assistant may do; filters decide what it may read |
+| 8 · Metadata filtering | [LLM 15 · Grounding with IDs](https://colab.research.google.com/github/aashaysocial27-maker/llm-concepts-labs/blob/main/notebooks/06_check_the_answer.ipynb) (LLM Lab 6) | grounding on trusted sources only: LLM Lab 6's injection defence, done in the search |
+| 9 · BM25 | [LLM 13 · Token estimation](https://colab.research.google.com/github/aashaysocial27-maker/llm-concepts-labs/blob/main/notebooks/03_count_and_price.ipynb) (LLM Lab 3) | BM25 counts words, the way token estimation counts characters: simple, fast, surprisingly good |
+| 10 · Hybrid search | [LLM 15 · Grounding with IDs](https://colab.research.google.com/github/aashaysocial27-maker/llm-concepts-labs/blob/main/notebooks/06_check_the_answer.ipynb) (LLM Lab 6) | LLM Lab 6, Part E combined keyword and meaning search with the same fusion (RRF) |
+| 11 · Reranking | [LLM 16 · Model selection](https://colab.research.google.com/github/aashaysocial27-maker/llm-concepts-labs/blob/main/notebooks/01_choose_the_model.ipynb) (LLM Lab 1) | a reranker is a small model judging relevance, like LLM Lab 1's AI grader judging answers |
+| 12 · Agentic RAG | [LLM 19 · Reasoning models](https://colab.research.google.com/github/aashaysocial27-maker/llm-concepts-labs/blob/main/notebooks/01_choose_the_model.ipynb) (LLM Lab 1) | a reasoning model deciding when to search again is thinking spent on retrieval |
+| 12 · Agentic RAG | [LLM 9 · Structured outputs](https://colab.research.google.com/github/aashaysocial27-maker/llm-concepts-labs/blob/main/notebooks/05_model_writes.ipynb) (LLM Lab 5) | the model's decision (search or answer, and what) comes back as structured output |
+| 13 · Citations | [LLM 15 · Grounding with IDs](https://colab.research.google.com/github/aashaysocial27-maker/llm-concepts-labs/blob/main/notebooks/06_check_the_answer.ipynb) (LLM Lab 6) | grounding with IDs (LLM 15): RAG supplies the IDs, and the guard checks each claim |
+| 13 · Citations | [LLM 14 · Hallucinations](https://colab.research.google.com/github/aashaysocial27-maker/llm-concepts-labs/blob/main/notebooks/06_check_the_answer.ipynb) (LLM Lab 6) | a citation to the wrong chunk is still a hallucination, with a footnote |
+| 14 · Recall@k | [LLM 16 · Model selection](https://colab.research.google.com/github/aashaysocial27-maker/llm-concepts-labs/blob/main/notebooks/01_choose_the_model.ipynb) (LLM Lab 1) | the test set and 'how sure can you be?' from LLM Lab 1, applied to search instead of answers |
+| 15 · HNSW indexes | [LLM 25 · Quantization](https://colab.research.google.com/github/aashaysocial27-maker/llm-concepts-labs/blob/main/notebooks/07_improve_and_customise.ipynb) (LLM Lab 7) | like quantization: a little less exact for a lot faster; test that the right chunk is still found |
+| 16 · Query rewriting | [LLM 6 · Prompt engineering](https://colab.research.google.com/github/aashaysocial27-maker/llm-concepts-labs/blob/main/notebooks/02_build_the_prompt.ipynb) (LLM Lab 2) | prompt engineering for the search engine: a clear, complete question finds better chunks |
+| 16 · Query rewriting | [LLM 4 · Context window](https://colab.research.google.com/github/aashaysocial27-maker/llm-concepts-labs/blob/main/notebooks/03_count_and_price.ipynb) (LLM Lab 3) | the conversation history (context window) holds what 'and will I be told?' refers to |
+| 17 · HyDE | [LLM 14 · Hallucinations](https://colab.research.google.com/github/aashaysocial27-maker/llm-concepts-labs/blob/main/notebooks/06_check_the_answer.ipynb) (LLM Lab 6) | a hallucinated answer, used on purpose: it sounds like the document, so it finds the document |
+| 18 · Contextual retrieval | [LLM 10 · Prompt caching](https://colab.research.google.com/github/aashaysocial27-maker/llm-concepts-labs/blob/main/notebooks/04_model_reads_it.ipynb) (LLM Lab 4) | prompt caching makes writing a prefix for 30,000 chunks affordable (the document is the cached part) |
+| 18 · Contextual retrieval | [LLM 12 · Token pricing](https://colab.research.google.com/github/aashaysocial27-maker/llm-concepts-labs/blob/main/notebooks/03_count_and_price.ipynb) (LLM Lab 3) | the prefix adds tokens to every chunk you index and send |
+| 19 · Parent-child chunking | [LLM 4 · Context window](https://colab.research.google.com/github/aashaysocial27-maker/llm-concepts-labs/blob/main/notebooks/03_count_and_price.ipynb) (LLM Lab 3) | small chunks to search precisely, the bigger section to answer: spending the context window well |
+| 20 · GraphRAG | [LLM 9 · Structured outputs](https://colab.research.google.com/github/aashaysocial27-maker/llm-concepts-labs/blob/main/notebooks/05_model_writes.ipynb) (LLM Lab 5) | entities and relationships are extracted with structured outputs |
+| 21 · MRR & nDCG | [LLM 16 · Model selection](https://colab.research.google.com/github/aashaysocial27-maker/llm-concepts-labs/blob/main/notebooks/01_choose_the_model.ipynb) (LLM Lab 1) | a score you can compare between versions, like accuracy on the LLM test set, with its range |

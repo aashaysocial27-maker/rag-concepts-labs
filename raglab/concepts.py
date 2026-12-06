@@ -110,6 +110,15 @@ def llm_name(cid: int) -> str:
     return f"LLM {cid} · {llm.CONCEPTS[cid][0]}"
 
 
+LLM_NOTEBOOKS = "https://colab.research.google.com/github/aashaysocial27-maker/llm-concepts-labs/blob/main/notebooks/"
+
+
+def llm_link(cid: int) -> str:
+    """'LLM 10 · Prompt caching', linked to the LLM lab that teaches it (a reference, not a re-lesson)."""
+    lab = llm.lab_of(cid)
+    return f"[{llm_name(cid)}]({LLM_NOTEBOOKS}{llm.LABS[lab][3]}.ipynb) (LLM Lab {lab})"
+
+
 def step_of(cid: int) -> int:
     return CONCEPTS[cid][1]
 
@@ -123,15 +132,16 @@ def from_llm_box(*ids: int) -> str:
     lines = []
     for i in ids:
         for lid, why in LLM_BRIDGE.get(i, []):
-            lines.append(f"> - **{name(i)}** ← **{llm_name(lid)}**: {why}.")
-    return "> #### 🔗 From the LLM track\n" + "\n".join(lines) if lines else ""
+            lines.append(f"> - **{name(i)}** ← {llm_link(lid)}: {why}.")
+    return ("> #### 🔗 From the LLM track\n> Only the earlier concepts this part uses. Click one to revisit it.\n"
+            + "\n".join(lines)) if lines else ""
 
 
 def bridge_table() -> str:
     rows = ["| RAG concept | Builds on (LLM track) | How |", "|---|---|---|"]
     for i in sorted(CONCEPTS):
         for lid, why in LLM_BRIDGE.get(i, []):
-            rows.append(f"| {name(i)} | {llm_name(lid)} | {why} |")
+            rows.append(f"| {name(i)} | {llm_link(lid)} | {why} |")
     return "\n".join(rows)
 
 
