@@ -32,16 +32,28 @@ questions a day, and write the one-page summary a manager needs to say yes.
 """),
     md("## Setup"),
     code(SETUP),
-    code('''from IPython.display import Markdown, display
+    code('''# Load tools to show formatted text and tables in the notebook.
+#   Why: the decision is made from side-by-side numbers.
+from IPython.display import Markdown, display
+# Load the course helpers: answering, the bridge, the capstone, embeddings, measuring and the pipeline.
+#   Why: the capstone puts every earlier lab together into one decision.
 from raglab import answer, bridge, capstone, embed, measure, pipeline'''),
     md("""
 ## Step 1 · The baseline: the LLM capstone's design
 
 Whole documents, keyword search, the top 3, no metadata filters: what the LLM capstone did with PowerCo's articles.
 """),
-    code('''MODEL = "haiku"
+    code('''# Choose the model that writes answers.
+#   Why: start cheap; good chunks let a small model do well.
+MODEL = "haiku"
+# The LLM capstone's design with that model.
+#   Why: the starting point to beat.
 baseline_cfg = pipeline.Config(**{**pipeline.LLM_CAPSTONE.__dict__, "model": MODEL})
+# Measure it: search, safety, right answers, tokens and cost.
+#   Why: every number a decision needs.
 base = capstone.evaluate(baseline_cfg)
+# Show the results.
+#   Why: the baseline in one row.
 display(pd.DataFrame([{k: base[k] for k in ("label", "recall", "mrr", "forbidden_read", "answers_right", "tokens_in", "cost_per_answer")}]))'''),
     md("""
 ## Step 2 · Your pipeline
@@ -49,7 +61,9 @@ display(pd.DataFrame([{k: base[k] for k in ("label", "recall", "mrr", "forbidden
 **✏️ Exercise 1.** Choose a setting for each step. Every later cell reads `CONFIG`, so change one and run everything
 again. The options are in the comments; Labs 1-7 measured each.
 """),
-    code('''CONFIG = pipeline.Config(
+    code('''# Your pipeline settings, one per lab; each line says which lab it comes from.
+#   Why: every choice is written down, so the decision can be reviewed.
+CONFIG = pipeline.Config(
     parser="careful",            # naive | careful                                          Lab 1
     chunking="heading",          # whole document | fixed | sentence | heading | parent-child   Lab 2
     context=True,                # contextual prefix                                        Lab 2
@@ -62,9 +76,15 @@ again. The options are in the comments; Labs 1-7 measured each.
     rerank="offline",            # None | "offline" | a model key                           Lab 5
     k=5,                         # chunks the model reads                                   Lab 7
     model=MODEL)                 # who answers                                              LLM Lab 1
+# Answers expected per day.
+#   Why: turns cost per answer into a monthly bill.
 PER_DAY = 300_000
+# Requests per second at the busiest time.
+#   Why: decides how many answers must run at once.
 PEAK_PER_SECOND = 10.5''',
-         '''CONFIG = pipeline.Config(
+         '''# Your pipeline settings, one per lab; change the lines marked ✏️.
+#   Why: every choice is written down, so the decision can be reviewed.
+CONFIG = pipeline.Config(
     parser="naive",              # ✏️ naive | careful                                        Lab 1
     chunking="fixed",            # ✏️ whole document | fixed | sentence | heading | parent-child  Lab 2
     context=False,               # ✏️ contextual prefix                                      Lab 2
@@ -77,17 +97,31 @@ PEAK_PER_SECOND = 10.5''',
     rerank=None,                 # ✏️ None | "offline" | a model key                         Lab 5
     k=5,                         # chunks the model reads                                   Lab 7
     model=MODEL)                 # who answers                                              LLM Lab 1
+# Answers expected per day.
+#   Why: turns cost per answer into a monthly bill.
 PER_DAY = 300_000
+# Requests per second at the busiest time.
+#   Why: decides how many answers must run at once.
 PEAK_PER_SECOND = 10.5'''),
     md("""
 ## Step 3 · Measure it, and fix the weakest kind
 
 Search only first (fast): recall@k with its range, MRR, nDCG, and where it fails.
 """),
-    code('''display(pd.DataFrame(pipeline.compare({"LLM capstone": baseline_cfg, "yours": CONFIG})))
+    code('''# Run the test set on the LLM capstone and on yours, and show both.
+#   Why: show how much better yours is.
+display(pd.DataFrame(pipeline.compare({"LLM capstone": baseline_cfg, "yours": CONFIG})))
+# Run the test set on yours, keeping the details.
+#   Why: to see where it still fails.
 rep = pipeline.Pipeline(CONFIG).evaluate()
+# Show the scores by kind of question.
+#   Why: find weak spots before customers do.
 display(pd.DataFrame(measure.by_kind(rep)).round(2))
+# List the misses.
+#   Why: the questions it still gets wrong.
 miss = measure.misses(rep)
+# Show them, or say there are none.
+#   Why: with no misses, look at how high the answers rank instead.
 display(pd.DataFrame(miss)) if miss else print("No misses in the top", rep["k"], "- look at MRR by kind instead.")'''),
     md("""
 Use Lab 7's detective table: find the weakest kind, change **one** setting in Step 2, and re-run. Keep a change
@@ -98,15 +132,33 @@ at the range).
 
 Asha, then her follow-up, through your pipeline:
 """),
-    code('''p = pipeline.Pipeline(CONFIG)
+    code('''# Build your pipeline.
+#   Why: to try a real conversation.
+p = pipeline.Pipeline(CONFIG)
+# Start with no conversation.
+#   Why: Asha's first message.
 history = []
+# Send Asha's question, then her follow-up.
+#   Why: the conversation from Lab 0.
 for msg in (bridge.ASHA, bridge.ASHA_FOLLOW_UP):
+    # Ask it with the conversation so far.
+    #   Why: as a real chat would.
     o = p.ask(msg, history or None)
+    # Print the message, what was searched for and what was read.
+    #   Why: follow each step.
     print(f"Asha: {msg}\\n  searched for: {o['query']}\\n  read: {', '.join(c.label for c in o['context'])}")
+    # Print the answer and what the guard lets through.
+    #   Why: what the customer would see.
     print(f"  HelpDesk: {o['answer']}\\n  after the guard: {o['guarded']}\\n")
+    # Add both to the conversation.
+    #   Why: so the follow-up has its context.
     history += [msg, o["raw"]]'''),
     md("Now all 40, with the citation checks (with a key, about 40 short calls: a few cents on Haiku):"),
-    code('''yours = capstone.evaluate(CONFIG, PER_DAY, PEAK_PER_SECOND)
+    code('''# Measure your pipeline in full, at your volume and peak.
+#   Why: quality, safety, speed and cost together.
+yours = capstone.evaluate(CONFIG, PER_DAY, PEAK_PER_SECOND)
+# Show quality and safety for both designs.
+#   Why: the case for the change.
 display(pd.DataFrame([{k: s[k] for k in ("label", "recall", "mrr", "forbidden_read", "answers_right", "claims_supported")}
                       for s in (base, yours)]))'''),
     md("""
@@ -116,11 +168,21 @@ display(pd.DataFrame([{k: s[k] for k in ("label", "recall", "mrr", "forbidden_re
 each model call before the answer (rewrite, HyDE, rerank) adds cost **and** waiting. The latency figures are
 assumptions to replace with your own measurements.
 """),
-    code('''display(pd.DataFrame([{"step": k, "seconds": v} for k, v in yours["latency"].items()]))
+    code('''# Show the seconds each step takes.
+#   Why: find what makes customers wait.
+display(pd.DataFrame([{"step": k, "seconds": v} for k, v in yours["latency"].items()]))
+# Print the time per answer and the requests running at peak.
+#   Why: sizes the servers.
 print(f"About {yours['seconds']:.1f} s an answer; at {PEAK_PER_SECOND}/s that's ~{yours['concurrent_at_peak']:.0f} requests in flight.")
+# Show tokens, cost per answer and monthly cost for both designs.
+#   Why: the number finance will ask for.
 display(pd.DataFrame([{"design": n, "tokens in": s["tokens_in"], "cost per answer": f"${s['cost_per_answer']:.5f}",
                        "a month": f"${s['monthly']:,.0f}"} for n, s in (("LLM capstone", base), ("yours", yours))]))
+# Say the next table uses real document sizes.
+#   Why: the course documents are short.
 print("At ExampleBank's real document sizes (Lab 0):")
+# Show the costs at real sizes.
+#   Why: the saving grows with real documents.
 display(pd.DataFrame(bridge.cost_table(MODEL, PER_DAY)))'''),
     md("""
 ## Step 6 · The one-page summary
@@ -128,11 +190,19 @@ display(pd.DataFrame(bridge.cost_table(MODEL, PER_DAY)))'''),
 **✏️ Exercise 2.** Write your recommendation in one or two sentences: which pipeline, which model, and the one
 number that would change your mind.
 """),
-    code('''RECOMMENDATION = ("Launch the RAG pipeline above on Haiku: it finds the right chunk more often than the LLM "
+    code('''# Your recommendation, with reasons and when to revisit it.
+#   Why: the capstone ends in a decision someone can act on.
+RECOMMENDATION = ("Launch the RAG pipeline above on Haiku: it finds the right chunk more often than the LLM "
                   "capstone's design, never lets old or internal text reach the model, and reads a fraction of the "
                   "tokens. We'd revisit if recall on follow-ups fell below 90% with real embeddings.")
+# Show the one-page summary.
+#   Why: one page a manager can read and sign off.
 display(Markdown(capstone.summary(yours, base, RECOMMENDATION)))''',
-         '''RECOMMENDATION = ""          # ✏️ your recommendation
+         '''# Your recommendation, with reasons and when to revisit it.
+#   Why: the capstone ends in a decision someone can act on.
+RECOMMENDATION = ""          # ✏️ your recommendation
+# Show the one-page summary.
+#   Why: one page a manager can read and sign off.
 display(Markdown(capstone.summary(yours, base, RECOMMENDATION)))'''),
     md("""
 **Before you present it**

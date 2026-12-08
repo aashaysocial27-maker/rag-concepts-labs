@@ -17,20 +17,40 @@ harder questions, decides for itself what to search next.
     concept_header(6),
     md("## Setup"),
     code(SETUP),
-    code('''from IPython.display import Markdown, display
+    code('''# Load tools to show formatted text and tables in the notebook.
+#   Why: results are easier to judge when laid out clearly.
+from IPython.display import Markdown, display
+# Load the LLM track's answer checks.
+#   Why: the same citation checks, now on RAG answers.
 from llmlab import grounding
+# Load the course helpers: answering, the bridge, checks, measuring, the pipeline and the store.
+#   Why: they let you write and check cited answers without the plumbing.
 from raglab import answer, bridge, checks, measure, pipeline, store
+# Choose the model that writes answers.
+#   Why: start cheap; good chunks let a small model do well.
 MODEL = "haiku"
+# Build the tuned pipeline with that model.
+#   Why: the best settings from Labs 1-5.
 p = pipeline.Pipeline(pipeline.Config(**{**pipeline.TUNED.__dict__, "model": MODEL}))'''),
     md(f"""
 ## Part A · Answer with citations {concept_tag(13)}
 
 The system prompt is the LLM track's grounding prompt (LLM 15), with ExampleBank's chunk IDs as sources:
 """),
-    code('''print(answer.SYSTEM, "\\n")
+    code('''# Print the answering instructions.
+#   Why: they require a citation on every claim.
+print(answer.SYSTEM, "\\n")
+# Ask Asha's question.
+#   Why: follow it to a cited answer.
 out = p.ask(bridge.ASHA)
+# Print the chunks the model read.
+#   Why: the only sources it may cite.
 print("Model read:", ", ".join(c.label for c in out["context"]))
+# Print the answer, who wrote it and the tokens used.
+#   Why: see the citations, and the cost.
 print("\\nAnswer:", out["answer"], f"\\n({out['provider']}, {out['input tokens']} tokens in)")
+# Show each citation and whether its chunk supports it.
+#   Why: a citation is only worth something if the chunk says it.
 display(pd.DataFrame(answer.citations(out["raw"], out["context"])))'''),
     md("""
 Each claim points at a chunk, and the table shows the sentence it came from: a customer or an agent can check it in
@@ -39,23 +59,49 @@ one click. Now the trap the LLM track taught: **a citation isn't proof**.
 **✏️ Exercise 1.** Write `cited_ids(answer_text)`: the chunk IDs in square brackets, in order, without repeats.
 (IDs are lowercase letters, digits and dashes, like `pol-12-v7-s3`.)
 """),
-    code('''import re
+    code('''# Load the tool for text patterns.
+#   Why: to find citations in square brackets.
+import re
 
+# Define a function that lists the chunk ids cited in an answer.
+#   Why: the first step in checking citations.
 def cited_ids(answer_text):
+    # Find every [id], drop repeats, keep the order.
+    #   Why: each source checked once.
     return list(dict.fromkeys(re.findall(r"\\[([a-z0-9-]+)\\]", answer_text)))
 
+# Check your function.
+#   Why: the checks below depend on it.
 cited_ids = checks.check_cited_ids(cited_ids)''',
-         '''import re
+         '''# Load the tool for text patterns.
+#   Why: to find citations in square brackets.
+import re
 
+# Define a function that lists the chunk ids cited in an answer.
+#   Why: the first step in checking citations.
 def cited_ids(answer_text):
+    # Your turn: list the cited ids.
+    #   Why: the first step in checking citations.
     raise NotImplementedError   # ✏️ re.findall(...) and drop repeats, keeping the order
 
+# Check your function.
+#   Why: the checks below depend on it.
 cited_ids = checks.check_cited_ids(cited_ids)'''),
-    code('''given = out["context"]
+    code('''# The chunks the model was given.
+#   Why: the only allowed sources.
+given = out["context"]
+# A made-up answer: a wrong number with a real citation, and a citation to an old policy.
+#   Why: see whether the checks catch both.
 bad = ("Duplicate bill payments are reversed within 3 working days [pol-12-v7-s3]. "
        "Duplicate payments take 7 working days [pol-12-v6-s3].")
+# Print the cited ids.
+#   Why: what the answer claims as sources.
 print("Cited:", cited_ids(bad))
+# Check each claim against its source.
+#   Why: a program can flag the mistakes.
 display(pd.DataFrame(grounding.check_answer(bad, answer.docs_for(given))))
+# Print what the guard lets through.
+#   Why: customers only see claims the sources back up.
 print("After the guard:", answer.labelled(grounding.guard(bad, answer.docs_for(given)), given))'''),
     md("""
 The first claim cites the right chunk but the number is wrong; the second cites the superseded v6, which search
@@ -66,19 +112,45 @@ The first claim cites the right chunk but the number is wrong; the second cites 
 The model can only be as right as what it reads. The same 40 questions, answered end to end by two pipelines. A
 question counts as right when the answer contains the key fact.
 """),
-    code('''careless = pipeline.Config(parser="naive", chunking="fixed", method="vector", filters=False, model=MODEL)
+    code('''# Careless settings: naive parsing, fixed chunks, meaning-only search, no filters.
+#   Why: what a quick first build often looks like.
+careless = pipeline.Config(parser="naive", chunking="fixed", method="vector", filters=False, model=MODEL)
+# The tuned settings.
+#   Why: the result of Labs 1-5.
 tuned = pipeline.Config(**{**pipeline.TUNED.__dict__, "model": MODEL})
+# Start an empty list of results.
+#   Why: one row per pipeline.
 rows = []
+# Try both pipelines.
+#   Why: same questions, same model.
 for name, c in [("careless", careless), ("tuned", tuned)]:
+    # Build it.
+    #   Why: ready to answer.
     pp = pipeline.Pipeline(c)
+    # Start the counts at zero.
+    #   Why: right answers, "I don't know"s and forbidden reads.
     right = dont_know = forbidden = 0
+    # Go through every test question.
+    #   Why: the whole test set.
     for it in measure.GOLDEN:
+        # Ask it, with any conversation.
+        #   Why: as a customer would.
         o = pp.ask(it["question"], it["history"])
+        # Count it right if the key fact is in the answer, or none was needed.
+        #   Why: the fact that matters to the customer.
         right += it["answer"] is None or it["answer"].lower() in o["answer"].lower()
+        # Count the "I don't know"s.
+        #   Why: honest refusals are better than wrong answers.
         dont_know += "don't know" in o["answer"].lower()
+        # Count reads of chunks the customer mustn't see.
+        #   Why: an old or internal policy reaching the model is a risk.
         forbidden += any(c.doc in it["forbidden"] for c in o["context"])
+    # Record the counts.
+    #   Why: one row per pipeline.
     rows.append({"pipeline": name, "answers with the key fact": right, "said 'I don't know'": dont_know,
                  "read a forbidden chunk": forbidden, "of": len(measure.GOLDEN)})
+# Show the table.
+#   Why: the tuned pipeline should be right more often and never read forbidden chunks.
 display(pd.DataFrame(rows))'''),
     md(f"""
 Without a key, the offline reader answers (it picks the best sentence; not a model). The difference between the
@@ -91,13 +163,29 @@ over POL-07 (disputes) and POL-12 (duplicates). An agent loops: **decide → sea
 the question. With a key, the model decides (structured output, LLM 9; thinking about retrieval, LLM 19); offline, a
 simple policy does: one search per part, and a reworded second search when the first finds nothing good.
 """),
-    code('''q = "I paid PowerCo twice with my card: is that a dispute or a duplicate?"
+    code('''# A question that needs more than one search.
+#   Why: is it a dispute or a duplicate? The answer depends on both policies.
+q = "I paid PowerCo twice with my card: is that a dispute or a duplicate?"
+# Get the search engine.
+#   Why: the agent calls it as a tool.
 r = p.retriever
+# Let the offline policy decide, then the model.
+#   Why: compare simple rules with a model's choices.
 for who in (None, MODEL):
+    # Run the agent: it decides what to search for, step by step.
+    #   Why: some questions need several searches.
     run = answer.agent(q, r, model=who, where=store.CUSTOMER)
+    # Print who decided.
+    #   Why: rules or model.
     print(f"===== decided by: {who or 'offline policy'}")
+    # Show each step it took.
+    #   Why: see what it searched for and why.
     display(pd.DataFrame([{k: v for k, v in s.items() if k != "part"} for s in run["steps"]]))
+    # Write the answer from the chunks it gathered.
+    #   Why: the same answering step as before.
     final = answer.generate(q, run["chunks"], MODEL)
+    # Print the answer.
+    #   Why: check it uses both policies.
     print("Answer:", final["readable"], "\\n")'''),
     md("""
 Each loop is another search, and with a model another call: more tokens and more waiting. Cap the steps
@@ -110,23 +198,49 @@ not for every *"what are your opening hours?"*.
 Top-5 search returns the 5 most similar chunks, which may all come from one or two documents. A **graph** of
 entities (Refund, Chargeback, Direct debit, Scam…) and the chunks that mention them answers it by following links.
 """),
-    code('''chunks = p.chunks
+    code('''# Get all the chunks.
+#   Why: to build a graph from them.
+chunks = p.chunks
+# Build a graph of what the chunks mention and how they connect.
+#   Why: some questions are about links between policies.
 g = answer.Graph(chunks)
+# Show the 12 strongest links.
+#   Why: see what the graph captured.
 display(pd.DataFrame(g.edges(min_count=2)).head(12))
+# A question about connections across policies.
+#   Why: hard for top-5 search.
 q = "Which policies can lead to a refund?"
+# Ask the graph, customer chunks only.
+#   Why: it follows links instead of matching words.
 res = g.ask(q, store.CUSTOMER)
+# Print what it found in the question.
+#   Why: the starting points.
 print("Entities in the question:", res["entities"])
+# Show the documents and chunks it reached.
+#   Why: every relevant policy, not just five chunks.
 display(pd.DataFrame([{"document": d, "chunks": ", ".join(ls)} for d, ls in res["documents"].items()]))
+# Search the normal way for comparison.
+#   Why: see what plain search misses.
 hits, _ = p.search(q)
+# Print the top 5.
+#   Why: compare with the graph's list.
 print("Top-5 search instead:", ", ".join(h.chunk.label for h in hits))'''),
-    code('''display(Markdown("```mermaid\\n" + g.mermaid("Refund") + "\\n```"))     # GitHub and Colab draw this'''),
+    code('''# Draw the graph around "Refund".
+#   Why: a picture makes the links easy to check.
+display(Markdown("```mermaid\\n" + g.mermaid("Refund") + "\\n```"))     # GitHub and Colab draw this'''),
     md("""
 Here entities are found by a list of patterns. A real GraphRAG has a model extract entities and relationships
 from every chunk (structured output, LLM 9) and summarises groups of them; that costs a model call per chunk at
 indexing time, like contextual retrieval (Lab 2). With a key, try the model on three chunks:
 """),
-    code('''for c in chunks[:3]:
+    code('''# Take the first three chunks.
+#   Why: compare two ways of finding what they mention.
+for c in chunks[:3]:
+    # Print what simple rules find.
+    #   Why: cheap, but they miss things.
     print(f"{c.label:16} rules: {answer.entities_in(c.text)}")
+    # Print what the model finds.
+    #   Why: better, at the cost of a call per chunk.
     print(f"{'':16} model: {answer.extract_llm(c, MODEL)}")'''),
     *playground("💬 6 · Answer & cite", "Answer with any pipeline, run the agent, and ask the graph."),
     md("""

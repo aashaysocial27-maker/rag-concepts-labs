@@ -37,17 +37,31 @@ concept onto the LLM concept it builds on.
        "`GEMINI_API_KEY` for real embeddings) and switch on *Notebook access*. No key? Every cell still runs: the "
        "**offline reader** (it picks the best-matching sentence; not a model) and **toy embeddings** stand in."),
     code(SETUP),
-    code('''from IPython.display import HTML, Markdown, display
+    code('''# Load tools to show tables, web content and formatted text in the notebook.
+#   Why: results are easier to judge when laid out clearly.
+from IPython.display import HTML, Markdown, display
+# Load the course helpers: answering, the LLM-to-RAG bridge, checks, concepts, measuring and the pipeline.
+#   Why: they let you build a document-answering assistant without the plumbing.
 from raglab import answer, bridge, checks, concepts, measure, pipeline
+# Choose the model that will write answers.
+#   Why: start with a cheap, fast one; RAG often lets a small model do well.
 MODEL = "haiku"          # any model from the LLM track: "haiku", "sonnet", "opus", "gpt", "gemini", ...'''),
     md("""
 ## Part A · Ask the model with no documents 🏷️ LLM 14: Hallucinations
 
 This is the LLM track's starting point: a model on its own. It has never seen ExampleBank's policy.
 """),
-    code('''from llmlab.providers import Request, run
+    code('''# Load the tools that call a model.
+#   Why: the same calls used in the LLM track.
+from llmlab.providers import Request, run
+# Ask Asha's question with no documents.
+#   Why: shows what a model says when it has to guess the bank's policy.
 r = run(MODEL, Request(system="You are ExampleBank's HelpDesk assistant. Be brief.", user=bridge.ASHA))
+# Print the answer.
+#   Why: read how confident it sounds.
 print(r.text)
+# Print who answered and what the policy really says.
+#   Why: a fluent wrong answer is the problem RAG solves.
 print(f"\\n({r.provider}) Our policy says 5 working days. Fluent, confident and not our policy: LLM concept 14.")'''),
     md("""
 ## Part B · Put the whole library in the prompt 🏷️ LLM 4: Context window · LLM 12: Token pricing
@@ -55,7 +69,11 @@ print(f"\\n({r.provider}) Our policy says 5 working days. Fluent, confident and 
 The LLM track grounded answers by sending the documents. Why not send all of them? The course library is 21 short
 excerpts; ExampleBank's real one is 2,400 documents, about **30,000 chunks**.
 """),
-    code('''print(f"Course library: {bridge.library_tokens():,} tokens. Real library: about {bridge.scaled_library_tokens():,} tokens.")
+    code('''# Print the size in tokens of the course library and of a real one.
+#   Why: the real library is far too big to send with every question.
+print(f"Course library: {bridge.library_tokens():,} tokens. Real library: about {bridge.scaled_library_tokens():,} tokens.")
+# Show what sending the whole library would cost per question and per month.
+#   Why: every question pays for every document, which is unaffordable at scale.
 display(pd.DataFrame(bridge.cost_table(MODEL)))'''),
     md("""
 Even when a library fits the window, every question pays for all of it, and the model has to pick the current,
@@ -64,21 +82,45 @@ customer-facing policy out of old versions, drafts and staff notes.
 **✏️ Exercise 1 (LLM 12).** Write `monthly(input_tokens, output_tokens, model, per_day)`: the cost of a month (30
 days) of answers. Prices are on `models.get(model).price_in` and `.price_out`, in dollars per **million** tokens.
 """),
-    code('''from llmlab import models
+    code('''# Load the model price list.
+#   Why: cost is tokens times price.
+from llmlab import models
 
+# Define the monthly cost of an assistant.
+#   Why: the number a manager needs before saying yes.
 def monthly(input_tokens, output_tokens, model, per_day):
+    # Look up the model's prices.
+    #   Why: input and output tokens are priced differently.
     m = models.get(model)
+    # Tokens times price per million, times answers a day, times 30 days.
+    #   Why: turns one call's cost into the monthly bill.
     return (input_tokens * m.price_in + output_tokens * m.price_out) / 1e6 * per_day * 30
 
+# Check your function.
+#   Why: the estimate below depends on it.
 monthly = checks.check_monthly(monthly)
+# Print the monthly cost of RAG at 300,000 answers a day.
+#   Why: sending a few small chunks keeps the bill affordable.
 print(f"RAG on {MODEL}, 905 tokens in, 120 out, 300,000 a day: ${monthly(905, 120, MODEL, 300_000):,.0f} a month")''',
-         '''from llmlab import models
+         '''# Load the model price list.
+#   Why: cost is tokens times price.
+from llmlab import models
 
+# Define the monthly cost of an assistant.
+#   Why: the number a manager needs before saying yes.
 def monthly(input_tokens, output_tokens, model, per_day):
+    # Look up the model's prices.
+    #   Why: input and output tokens are priced differently.
     m = models.get(model)
+    # Your turn: work out the monthly cost.
+    #   Why: the number a manager needs before saying yes.
     raise NotImplementedError   # ✏️ dollars for a month: tokens × price per million, × answers a day × 30
 
+# Check your function.
+#   Why: the estimate below depends on it.
 monthly = checks.check_monthly(monthly)
+# Print the monthly cost of RAG at 300,000 answers a day.
+#   Why: sending a few small chunks keeps the bill affordable.
 print(f"RAG on {MODEL}, 905 tokens in, 120 out, 300,000 a day: ${monthly(905, 120, MODEL, 300_000):,.0f} a month")'''),
     md("""
 ## Part C · The LLM capstone's way 🏷️ LLM 15: Grounding · LLM Lab 6: search
@@ -86,7 +128,11 @@ print(f"RAG on {MODEL}, 905 tokens in, 120 out, 300,000 a day: ${monthly(905, 12
 The LLM capstone searched whole articles by keyword and sent the top 3. Here it is on ExampleBank, next to the other
 ways. Look at **sources**: what did each way let the model read?
 """),
-    code('''rows = bridge.four_ways(bridge.ASHA, MODEL)
+    code('''# Answer Asha's question four ways: no documents, the whole library, the top 3 documents, and RAG.
+#   Why: compare what each lets the model read.
+rows = bridge.four_ways(bridge.ASHA, MODEL)
+# Show each answer, its sources, its input tokens and who answered.
+#   Why: the right answer at the lowest cost wins.
 display(pd.DataFrame(rows)[["way", "answer", "sources", "input tokens", "by"]])'''),
     md("""
 Whole documents work on short excerpts, but at real size each is ~2,000 tokens, and nothing stops POL-12 **v6**
@@ -96,28 +142,56 @@ Whole documents work on short excerpts, but at real size each is ~2,000 tokens, 
 
 One function runs the whole pipeline. Each setting is a concept you'll study in Labs 1-7.
 """),
-    code('''cfg = pipeline.TUNED
+    code('''# Take the tuned RAG settings.
+#   Why: the setup the course builds towards.
+cfg = pipeline.TUNED
+# Print the settings.
+#   Why: know exactly what is being tested.
 print(cfg.label())
+# Build the pipeline with them.
+#   Why: all seven steps in one object.
 p = pipeline.Pipeline(cfg)
+# Ask Asha's question.
+#   Why: follow it through each step.
 out = p.ask(bridge.ASHA)
+# Print what the search looked for.
+#   Why: step 4, the search query.
 print("Step 4 · searched for:", out["query"])
+# Show the chunks found, ranked.
+#   Why: step 5; the model can only use what's found.
 display(pd.DataFrame([{"rank": i + 1, "chunk": h.chunk.label, "text": h.chunk.text[:110]} for i, h in enumerate(out["hits"])]))
+# Print the answer.
+#   Why: step 6, the written answer.
 print("Step 6 · answer:", out["answer"])
+# Show each citation and whether its source supports it.
+#   Why: a citation must point to a chunk that says it.
 display(pd.DataFrame(answer.citations(out["raw"], out["context"])))'''),
     md("""
 Now the follow-up. Search sees only *"and will I be told?"*: no bill, no duplicate, no payment. **Query rewriting**
 (concept 16) uses the conversation, which the LLM track met as the context window holding the history (LLM 4).
 """),
-    code('''history = [bridge.ASHA, out["answer"]]
+    code('''# The conversation so far: Asha's question and the answer.
+#   Why: a follow-up only makes sense with it.
+history = [bridge.ASHA, out["answer"]]
+# Try the follow-up without and with query rewriting.
+#   Why: see what search does with "and will I be told?".
 for name, c in [("no rewrite", pipeline.Config(context=True)), ("rewrite", pipeline.TUNED)]:
+    # Ask the follow-up with the history.
+    #   Why: same question, different settings.
     o = pipeline.Pipeline(c).ask(bridge.ASHA_FOLLOW_UP, history)
+    # Print what was searched for and the answer.
+    #   Why: rewriting turns a vague follow-up into a searchable question.
     print(f"{name:10} searched for: {o['query']!r}\\n           answer: {o['answer']}\\n")'''),
     md("""
 ## Part E · The bridge map
 
 Every RAG concept builds on something from the LLM track. Keep this map open: each lab starts with its rows.
 """),
-    code('''display(HTML(concepts.map_html()))
+    code('''# Show the map linking each RAG concept to the LLM track.
+#   Why: build on what learners already know.
+display(HTML(concepts.map_html()))
+# Show the same links as a table.
+#   Why: easy to scan and refer back to.
 display(Markdown(concepts.bridge_table()))'''),
     md("""
 **How the two tracks fit together**

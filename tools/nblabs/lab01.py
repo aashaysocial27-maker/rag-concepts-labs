@@ -16,7 +16,11 @@ CELLS = [
     concept_header(1),
     md("## Setup"),
     code(SETUP),
-    code('''from IPython.display import Markdown, display
+    code('''# Load tools to show formatted text and tables in the notebook.
+#   Why: results are easier to judge when laid out clearly.
+from IPython.display import Markdown, display
+# Load the course helpers: checks, collecting, measuring, parsing and the pipeline.
+#   Why: they let you prepare the bank's documents without writing the plumbing.
 from raglab import checks, ingest, measure, parse, pipeline'''),
     md(f"""
 ## Part A · What's in the library? {concept_tag(1)}
@@ -24,27 +28,55 @@ from raglab import checks, ingest, measure, parse, pipeline'''),
 Ingestion reads every file with its **metadata**: id, version, status, audience, product, date. Without it, search
 can't tell POL-12 v7 (current) from v6 (superseded) or from the staff-only note.
 """),
-    code('''library = ingest.collect()
+    code('''# Collect every file in the bank's document library.
+#   Why: the assistant can only answer from what you give it.
+library = ingest.collect()
+# Make a table of each file: version, status, audience and more.
+#   Why: shows what's in the library before anything is searchable.
 report = pd.DataFrame(ingest.report(library))
+# Show the table.
+#   Why: spot drafts, old versions and staff-only notes.
 display(report)
+# Count how many files customers should see.
+#   Why: only those should ever reach an answer.
 print(report["customers see it"].value_counts().to_dict())'''),
     md("""
 **✏️ Exercise 1.** Write `customers_see(row, newest)`: True only if the file may be used to answer a customer. `row`
 has `id`, `version`, `status`, `audience` and `duplicate_of`; `newest` maps each id to its newest approved version
 (from `ingest.latest`).
 """),
-    code('''def customers_see(row, newest):
+    code('''# Define which files customers may see.
+#   Why: an answer from a draft or an old policy is a wrong promise.
+def customers_see(row, newest):
+    # Active, for customers, the newest version of its document, and not a duplicate.
+    #   Why: each rule removes a way to quote the wrong policy.
     return (row["status"] == "active" and row["audience"] == "customer"
             and newest.get(row["id"]) == row["version"] and not row.get("duplicate_of"))
 
+# Check your function.
+#   Why: the list below depends on it.
 customers_see = checks.check_customers_see(customers_see)
+# Find the newest version of each document.
+#   Why: older versions must be left out.
 newest = ingest.latest(library)
+# Print the files customers can search.
+#   Why: check nothing old or internal slipped in.
 print("Searchable for customers:", sorted(s.label for s in library if customers_see(vars(s), newest)))''',
-         '''def customers_see(row, newest):
+         '''# Define which files customers may see.
+#   Why: an answer from a draft or an old policy is a wrong promise.
+def customers_see(row, newest):
+    # Your turn: decide which files customers may see.
+    #   Why: an answer from a draft or an old policy is a wrong promise.
     raise NotImplementedError   # ✏️ active, customer-facing, the newest version of its id, not a duplicate
 
+# Check your function.
+#   Why: the list below depends on it.
 customers_see = checks.check_customers_see(customers_see)
+# Find the newest version of each document.
+#   Why: older versions must be left out.
 newest = ingest.latest(library)
+# Print the files customers can search.
+#   Why: check nothing old or internal slipped in.
 print("Searchable for customers:", sorted(s.label for s in library if customers_see(vars(s), newest)))'''),
     md(f"""
 ## Part B · Keep it up to date {concept_tag(1)}
@@ -52,10 +84,18 @@ print("Searchable for customers:", sorted(s.label for s in library if customers_
 Policies change. A nightly job compares each file's **fingerprint** (a hash of its words) with yesterday's, and
 re-parses and re-embeds only what changed. Here POL-12 v7 changes one number.
 """),
-    code('''tomorrow = ingest.edited(library, "pol-12-v7.pdf.txt", "within 5 working days of your report",
+    code('''# Make a copy of the library with one policy edited (5 days becomes 4).
+#   Why: policies change; the index must keep up.
+tomorrow = ingest.edited(library, "pol-12-v7.pdf.txt", "within 5 working days of your report",
                         "within 4 working days of your report")
+# List what changed: new, edited, removed and unchanged files.
+#   Why: only changed files need work.
 for what, files in ingest.changes(library, tomorrow).items():
+    # Print each kind of change with a few file names.
+    #   Why: see the size of the update at a glance.
     print(f"{what:10} {len(files):3}  {', '.join(files[:4])}{' …' if len(files) > 4 else ''}")
+# Print that only one file needs re-processing.
+#   Why: updating just the changes keeps the cost and time small.
 print("\\nOnly one file to re-parse and re-embed, instead of", len(library))'''),
     md(f"""
 ## Part C · Parse the files {concept_tag(2)}
@@ -63,34 +103,70 @@ print("\\nOnly one file to re-parse and re-embed, instead of", len(library))''')
 POL-12 v7 arrives as a two-column PDF with a header and footer on every page and a fee table. Web pages arrive
 with menus and a cookie banner. Look at the raw file first.
 """),
-    code('''src = next(s for s in library if s.file == "pol-12-v7.pdf.txt")
+    code('''# Take the refund policy file.
+#   Why: a real document with a table in it.
+src = next(s for s in library if s.file == "pol-12-v7.pdf.txt")
+# Print its raw text.
+#   Why: see what the parser has to work with.
 print(src.raw)'''),
     md("""
 A quick extractor takes every character in reading order: left column and right column **interleaved**, page
 footers in mid-sentence, the table flattened. A careful parser drops headers and footers, reads one column then the
 other, re-joins hyphenated words, keeps the headings as markdown and turns the table into rows.
 """),
-    code('''for name in parse.PARSERS:
-    d = parse.parse(src, name)
-    q = parse.quality(d)
-    print(f"===== {name}: {q['kept']}/{q['of']} sentences and table rows intact, {q['junk lines']} junk lines")
-    print(d.text[:900], "\\n")'''),
-    code('''rows = []
+    code('''# Try each parser on it.
+#   Why: parsers differ in what they keep.
 for name in parse.PARSERS:
+    # Parse the file.
+    #   Why: turn it into clean text.
+    d = parse.parse(src, name)
+    # Measure how much survived intact.
+    #   Why: lost sentences mean lost answers.
+    q = parse.quality(d)
+    # Print how many sentences and table rows survived, and the junk lines.
+    #   Why: one line to compare parsers.
+    print(f"===== {name}: {q['kept']}/{q['of']} sentences and table rows intact, {q['junk lines']} junk lines")
+    # Print the start of the parsed text.
+    #   Why: read it yourself.
+    print(d.text[:900], "\\n")'''),
+    code('''# Start an empty list of results.
+#   Why: one row per parser and file.
+rows = []
+# Try each parser.
+#   Why: compare them on the whole library.
+for name in parse.PARSERS:
+    # Parse every file and measure it.
+    #   Why: one file can hide problems others show.
     for r in parse.quality_table(parse.parse_all(library, name)):
+        # Record the parser and the scores.
+        #   Why: one table for all.
         rows.append({"parser": name, **r})
+# Make a table.
+#   Why: easier to group and sort.
 q = pd.DataFrame(rows)
+# Show each parser's average intact share and total junk.
+#   Why: pick the parser from evidence.
 display(q.groupby("parser")[["intact", "junk lines"]].agg({"intact": "mean", "junk lines": "sum"}))
+# Show the files that lost something, worst first.
+#   Why: see exactly what goes missing.
 display(q[q["intact"] < 1].sort_values("intact"))'''),
     md(f"""
 ## Part D · Why it matters: search can only find what parsing kept {concept_tag(2)}
 
 The same search, the same 40 test questions (Lab 7 explains the scores), with each parser.
 """),
-    code('''rows = pipeline.compare({"naive parser": pipeline.Config(parser="naive"),
+    code('''# Run the test questions with the naive and the careful parser.
+#   Why: measure how parsing changes the final answers.
+rows = pipeline.compare({"naive parser": pipeline.Config(parser="naive"),
                          "careful parser": pipeline.Config(parser="careful")})
+# Show the comparison.
+#   Why: better parsing should mean more right answers.
 display(pd.DataFrame(rows))
+# Run the test set with the naive parser and keep the details.
+#   Why: see where it fails.
 rep = pipeline.Pipeline(pipeline.Config(parser="naive")).evaluate()
+# Show the results by kind of question.
+#   Why: table questions suffer most when tables are mangled.
 display(pd.DataFrame(measure.by_kind(rep)))'''),
     md("""
 With the naive parser, POL-12's sentences are mixed across columns: *"reversed within 5 working days"* no longer
