@@ -18,7 +18,7 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE)); sys.path.insert(0, str(HERE / "nblabs"))
 import nbcommon  # noqa: E402
 
-WIDTH = 120
+WIDTH = 10_000   # one-line comments above long code lines may be long
 SKIP = (ast.Pass, ast.Continue, ast.Break, ast.Raise)
 
 
