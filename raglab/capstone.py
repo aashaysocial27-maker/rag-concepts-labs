@@ -62,13 +62,13 @@ def evaluate(cfg: P.Config, per_day: int = 300_000, peak_per_second: float = 10.
     lat = latency(cfg)
     secs = sum(lat.values())
     return {"config": cfg, "label": cfg.label(), "model": m.label, "k": rep["k"],
-            "recall": s[f"recall@{rep['k']}"], "range": s["range"], "mrr": s["MRR"], "ndcg": s[f"nDCG@{rep['k']}"],
+            "recall": s[f"hit rate@{rep['k']}"], "range": s["range"], "mrr": s["MRR"], "ndcg": s[f"nDCG@{rep['k']}"],
             "forbidden_found": s["questions with forbidden chunks"], "n": n,
             "answers_right": right / n if answers else None, "claims_supported": cites_ok / claims if claims else None,
             "forbidden_read": forbidden, "tokens_in": round(inp), "tokens_out": round(out),
             "cost_per_answer": per_answer + extra, "monthly": (per_answer + extra) * per_day * 30, "per_day": per_day,
             "latency": lat, "seconds": secs, "concurrent_at_peak": peak_per_second * secs,
-            "peak": peak_per_second, "weakest": sorted(measure.by_kind(rep), key=lambda r: r[f"recall@{rep['k']}"])[:3],
+            "peak": peak_per_second, "weakest": sorted(measure.by_kind(rep), key=lambda r: r[f"hit rate@{rep['k']}"])[:3],
             "providers": sorted(providers_used) or ["not run"]}
 
 
@@ -85,7 +85,7 @@ def summary(s: dict, base: dict | None = None, recommendation: str = "") -> str:
         "",
         "| | |",
         "|---|---|",
-        f"| Right chunk in the top {k} (recall@{k}) | {s['recall']:.0%}, probably {s['range']}{vs('recall')} |",
+        f"| Right chunk in the top {k} (hit rate@{k}) | {s['recall']:.0%}, probably {s['range']}{vs('recall')} |",
         f"| Right chunk first (MRR) | {s['mrr']:.2f}" + (f" (LLM capstone: {base['mrr']:.2f})" if base else "") + " |",
         f"| Questions where old, draft or internal text reached the model | {s['forbidden_read']} of {s['n']}"
         + (f" (LLM capstone: {base['forbidden_read']})" if base else "") + " |",
@@ -100,7 +100,7 @@ def summary(s: dict, base: dict | None = None, recommendation: str = "") -> str:
         f"| Latency (estimate) | about {s['seconds']:.1f} s · {s['concurrent_at_peak']:.0f} requests in flight at the "
         f"peak of {s['peak']} a second |",
         "",
-        "**Weakest kinds of question:** " + ", ".join(f"{w['kind']} ({w[f'recall@{k}']:.0%} of {w['n']})"
+        "**Weakest kinds of question:** " + ", ".join(f"{w['kind']} ({w[f'hit rate@{k}']:.0%} of {w['n']})"
                                                        for w in s["weakest"]),
         "",
         "**Risks and what we do about them**",

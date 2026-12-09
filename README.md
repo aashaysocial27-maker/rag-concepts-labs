@@ -16,7 +16,7 @@ a model does with the text it's given; this one teaches how to give it the **rig
 | 4 | Rewrite the query | 16 16 · Query rewriting · 17 17 · HyDE | [open in Colab](https://colab.research.google.com/github/aashaysocial27-maker/rag-concepts-labs/blob/main/notebooks/04_rewrite_the_query.ipynb) | [15 minutes](docs/guides/lab04_for_managers.md) |
 | 5 | Retrieve & rank | 9 9 · BM25 · 10 10 · Hybrid search · 8 8 · Metadata filtering · 11 11 · Reranking | [open in Colab](https://colab.research.google.com/github/aashaysocial27-maker/rag-concepts-labs/blob/main/notebooks/05_retrieve_and_rank.ipynb) | [20 minutes](docs/guides/lab05_for_managers.md) |
 | 6 | Answer & cite | 13 13 · Citations · 12 12 · Agentic RAG · 20 20 · GraphRAG | [open in Colab](https://colab.research.google.com/github/aashaysocial27-maker/rag-concepts-labs/blob/main/notebooks/06_answer_and_cite.ipynb) | [15 minutes](docs/guides/lab06_for_managers.md) |
-| 7 | Measure | 14 14 · Recall@k · 21 21 · MRR & nDCG | [open in Colab](https://colab.research.google.com/github/aashaysocial27-maker/rag-concepts-labs/blob/main/notebooks/07_measure.ipynb) | [15 minutes](docs/guides/lab07_for_managers.md) |
+| 7 | Measure | 14 14 · Hit rate, Recall@k & Precision@k · 21 21 · MRR & nDCG | [open in Colab](https://colab.research.google.com/github/aashaysocial27-maker/rag-concepts-labs/blob/main/notebooks/07_measure.ipynb) | [15 minutes](docs/guides/lab07_for_managers.md) |
 | 8 | **Capstone** | upgrade the LLM capstone's assistant to RAG, and a one-page summary | [open in Colab](https://colab.research.google.com/github/aashaysocial27-maker/rag-concepts-labs/blob/main/notebooks/08_capstone.ipynb) | [reading guide](docs/guides/capstone_for_managers.md) |
 
 Running it for a group? See the [facilitator guide](docs/facilitator_guide.md), the [quick checks](docs/quizzes.md)
@@ -76,7 +76,7 @@ launch()        # in Colab: a public link you can share while the notebook runs
 - **🧭 3 · Embed & index**: cosine similarity, brute force vs HNSW, and the pgvector SQL.
 - **🔎 4-5 · Rewrite, retrieve & rank**: follow-ups, HyDE, BM25 / vector / hybrid, filters and the reranker.
 - **💬 6 · Answer & cite**: answers with checked citations, an agent, and a graph.
-- **📏 7 · Measure**: recall@k, MRR and nDCG for any pipelines, by kind of question, with the misses.
+- **📏 7 · Measure**: hit rate@k, Recall@k, Precision@k, MRR and nDCG for any pipelines, by kind of question, with the misses.
 - **🗺️ Bridge map** (top): the 21 concepts and the LLM concepts they build on.
 
 ## Layout

@@ -131,7 +131,7 @@ cfgs = {"rewrite": base, "rewrite + HyDE": pipeline.Config(context=True, rewrite
 # What: The same, and the same plus HyDE. Why: only HyDE differs.
 display(pd.DataFrame(pipeline.compare(cfgs)))
 # What: Run the test set on both and show the results. Why: measure whether HyDE helps overall.
-kinds = {n: {r["kind"]: r["recall@5"] for r in measure.by_kind(pipeline.Pipeline(c).evaluate())} for n, c in cfgs.items()}
+kinds = {n: {r["kind"]: r["hit rate@5"] for r in measure.by_kind(pipeline.Pipeline(c).evaluate())} for n, c in cfgs.items()}
 # What: Work out search success by kind of question for each. Why: HyDE helps some kinds and can hurt others.
 display(pd.DataFrame(kinds).round(2))   # What: Show it as a table. Why: decide where it's worth using.'''),
     md("""

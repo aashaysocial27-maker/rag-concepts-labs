@@ -4,7 +4,7 @@
     cfg = pipeline.Config(chunking="heading", context=True, method="hybrid", rerank="offline")
     p = pipeline.Pipeline(cfg)
     p.ask("I was charged twice for my electricity bill. How long will the refund take?")   # the full trace
-    p.evaluate()                                                                          # recall@k, MRR, nDCG
+    p.evaluate()                                                                          # hit rate@k, recall@k, MRR, nDCG
 """
 from __future__ import annotations
 
@@ -139,12 +139,13 @@ class Pipeline:
 
 
 def compare(configs: dict[str, Config], k: int = 5, session: dict | None = None, items=None) -> list[dict]:
-    """One row per configuration: recall@k with its range, MRR, nDCG, forbidden chunks, tokens read."""
+    """One row per configuration: hit rate@k with its range, Recall@k, Precision@k, MRR, nDCG, forbidden chunks, tokens read."""
     rows = []
     for name, cfg in configs.items():
         p = Pipeline(replace(cfg, k=k), session)
         s = measure.summary(p.evaluate(items, k))
-        rows.append({"setting": name, f"recall@{k}": round(s[f"recall@{k}"], 3), "range": s["range"],
+        rows.append({"setting": name, f"hit rate@{k}": round(s[f"hit rate@{k}"], 3), "range": s["range"],
+                     f"recall@{k}": round(s[f"recall@{k}"], 3), f"precision@{k}": round(s[f"precision@{k}"], 3),
                      "MRR": round(s["MRR"], 3), f"nDCG@{k}": round(s[f"nDCG@{k}"], 3),
                      "questions with forbidden chunks": s["questions with forbidden chunks"],
                      "tokens read per question": round(p.context_tokens(items))})

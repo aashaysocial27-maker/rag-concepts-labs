@@ -326,7 +326,7 @@ def build_ui():
             mp = gr.CheckboxGroup(list(SETTINGS), value=list(SETTINGS)[:3], label="Pipelines to compare")
             mk = gr.Slider(1, 10, 5, step=1, label="k")
             mb = gr.Button("Measure on the 40 test questions", variant="primary")
-            mt = gr.Dataframe(label="recall@k, MRR, nDCG@k, forbidden chunks, tokens read")
+            mt = gr.Dataframe(label="hit rate@k, Recall@k, Precision@k, MRR, nDCG@k, forbidden chunks, tokens read")
             with gr.Row():
                 mkind = gr.Dataframe(label="By kind of question (last pipeline ticked)")
                 mmiss = gr.Dataframe(label="Questions it missed (last pipeline ticked)", wrap=True)

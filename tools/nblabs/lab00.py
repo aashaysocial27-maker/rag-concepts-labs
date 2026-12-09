@@ -151,7 +151,7 @@ display(Markdown(concepts.bridge_table()))
 | Which model, which prompt? (LLM Labs 1-2) | Which documents, cut how? (Labs 1-2) |
 | How many tokens, what cost? (LLM Lab 3) | How few tokens can carry the answer? (Labs 2, 5) |
 | Is the answer grounded in the sources? (LLM Lab 6) | Did search find the right source, near the top? (Labs 5, 7) |
-| A test set of answers (LLM Lab 1) | A test set of searches: recall@k, MRR, nDCG (Lab 7) |
+| A test set of answers (LLM Lab 1) | A test set of searches: hit rate, Recall@k, Precision@k, MRR, nDCG (Lab 7) |
 """),
     *playground("🌉 From LLM to RAG", "Type any question and compare the four ways side by side."),
     *quick_check(0),

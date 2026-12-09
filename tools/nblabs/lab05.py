@@ -49,7 +49,7 @@ for method in ("bm25", "vector"):
     # What: Try keyword (BM25) and meaning (vector) search. Why: each finds different things.
     rep = pipeline.Pipeline(pipeline.Config(context=True, rewrite="offline", method=method)).evaluate()
     # What: Run the test set with that method. Why: same questions, only the method differs.
-    kinds[method] = {k["kind"]: k["recall@5"] for k in measure.by_kind(rep)}
+    kinds[method] = {k["kind"]: k["hit rate@5"] for k in measure.by_kind(rep)}
     # What: Record search success by kind of question. Why: see which method suits which kind.
 display(pd.DataFrame(kinds).round(2))
 # What: Show it as a table. Why: neither wins everywhere, which is why hybrid exists.'''),

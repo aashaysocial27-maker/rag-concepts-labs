@@ -47,7 +47,9 @@ def test_quiz():
     (checks.check_cosine, checks.ref_cosine, lambda a, b: 0.0),
     (checks.check_rrf, checks.ref_rrf, lambda r, k=60: []),
     (checks.check_cited_ids, checks.ref_cited_ids, lambda a: []),
-    (checks.check_recall_at_k, checks.ref_recall_at_k, lambda h, k: 0.0),
+    (checks.check_hit_rate_at_k, checks.ref_hit_rate_at_k, lambda h, k: 0.0),
+    (checks.check_recall_at_k_true, checks.ref_recall_at_k_true, lambda g, n: 0.0),
+    (checks.check_precision_at_k, checks.ref_precision_at_k, lambda g: 0.0),
     (checks.check_mrr, checks.ref_mrr, lambda h: 0.0),
 ])
 def test_checks_accept_the_reference_and_replace_a_wrong_answer(check, ref, wrong):
@@ -134,7 +136,7 @@ def test_pipeline_lessons():
     s = dict(zip(("capstone", "baseline", "tuned"),
                  pipeline.compare({"capstone": pipeline.LLM_CAPSTONE, "baseline": pipeline.BASELINE,
                                    "tuned": pipeline.TUNED})))
-    assert s["tuned"]["recall@5"] > s["baseline"]["recall@5"]
+    assert s["tuned"]["hit rate@5"] > s["baseline"]["hit rate@5"]
     assert s["tuned"]["MRR"] > s["capstone"]["MRR"]
     assert s["capstone"]["questions with forbidden chunks"] > 0
     assert s["tuned"]["questions with forbidden chunks"] == 0
@@ -172,3 +174,18 @@ def test_playground_builds_and_views_run():
     info, t = pg.search_view(bridge.ASHA_FOLLOW_UP, bridge.ASHA, "hybrid", True, "offline", "off", "offline", 5, True,
                              embed.TOY, {})
     assert t.iloc[0]["chunk"] == "POL-12 v7 §4"
+
+
+def test_librarian_example_and_three_search_scores():
+    ex = measure.librarian_example()
+    assert (ex["recall@5"], ex["precision@5"], ex["reciprocal rank"], ex["nDCG@5"]) == (0.67, 0.4, 0.5, 0.56)
+    s = measure.summary(pipeline.Pipeline(pipeline.TUNED).evaluate())
+    assert 0 < s["precision@5"] < s["recall@5"] <= 1   # one or two relevant passages per question and k=5: precision is capped
+
+
+def test_answer_correctness_and_diagnosis():
+    item = measure.GOLDEN[0]
+    assert measure.answer_correct(item, "Refunds take 5 working days.") is True
+    assert measure.answer_correct(item, "Refunds take 10 working days.") is False
+    assert measure.diagnose(True, False)[0] == "Fix generation"
+    assert measure.diagnose(False, True)[0] == "Lucky, not grounded"

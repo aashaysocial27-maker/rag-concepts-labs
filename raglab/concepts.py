@@ -27,7 +27,7 @@ CONCEPTS: dict[int, tuple[str, int, str]] = {
     11: ("Reranking", 5, "Read the short-list closely and put the best first."),
     12: ("Agentic RAG", 6, "Let the LLM decide what to search, and search again if needed."),
     13: ("Citations", 6, "Show exactly which text each part of the answer came from."),
-    14: ("Recall@k", 7, "How often the right chunk is in the top k results."),
+    14: ("Hit rate, Recall@k & Precision@k", 7, "Was the answer found in the top k (hit rate), how much of the evidence was found (recall), and how much of the top k is useful (precision)."),
     15: ("HNSW indexes", 3, "Find the nearest vectors fast, without checking every one."),
     16: ("Query rewriting", 4, "Rewrite the user's question into a better search query."),
     17: ("HyDE", 4, "Search with a pretend answer instead of the question."),

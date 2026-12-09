@@ -19,7 +19,7 @@ Generated from `raglab/concepts.py`.
 | 11 | Reranking | 5 · Retrieve & rank | Ranking | Read the short-list closely and put the best first. |
 | 12 | Agentic RAG | 6 · Answer & cite | Question | Let the LLM decide what to search, and search again if needed. |
 | 13 | Citations | 6 · Answer & cite | Trust | Show exactly which text each part of the answer came from. |
-| 14 | Recall@k | 7 · Measure | Trust | How often the right chunk is in the top k results. |
+| 14 | Hit rate, Recall@k & Precision@k | 7 · Measure | Trust | Was the answer found in the top k (hit rate), how much of the evidence was found (recall), and how much of the top k is useful (precision). |
 | 15 | HNSW indexes | 3 · Embed & index | Vector | Find the nearest vectors fast, without checking every one. |
 | 16 | Query rewriting | 4 · Rewrite the query | Question | Rewrite the user's question into a better search query. |
 | 17 | HyDE | 4 · Rewrite the query | Question | Search with a pretend answer instead of the question. |
@@ -58,7 +58,7 @@ Generated from `raglab/concepts.py`.
 | 12 · Agentic RAG | [LLM 9 · Structured outputs](https://colab.research.google.com/github/aashaysocial27-maker/llm-concepts-labs/blob/main/notebooks/05_model_writes.ipynb) (LLM Lab 5) | the model's decision (search or answer, and what) comes back as structured output |
 | 13 · Citations | [LLM 15 · Grounding with IDs](https://colab.research.google.com/github/aashaysocial27-maker/llm-concepts-labs/blob/main/notebooks/06_check_the_answer.ipynb) (LLM Lab 6) | grounding with IDs (LLM 15): RAG supplies the IDs, and the guard checks each claim |
 | 13 · Citations | [LLM 14 · Hallucinations](https://colab.research.google.com/github/aashaysocial27-maker/llm-concepts-labs/blob/main/notebooks/06_check_the_answer.ipynb) (LLM Lab 6) | a citation to the wrong chunk is still a hallucination, with a footnote |
-| 14 · Recall@k | [LLM 16 · Model selection](https://colab.research.google.com/github/aashaysocial27-maker/llm-concepts-labs/blob/main/notebooks/01_choose_the_model.ipynb) (LLM Lab 1) | the test set and 'how sure can you be?' from LLM Lab 1, applied to search instead of answers |
+| 14 · Hit rate, Recall@k & Precision@k | [LLM 16 · Model selection](https://colab.research.google.com/github/aashaysocial27-maker/llm-concepts-labs/blob/main/notebooks/01_choose_the_model.ipynb) (LLM Lab 1) | the test set and 'how sure can you be?' from LLM Lab 1, applied to search instead of answers |
 | 15 · HNSW indexes | [LLM 25 · Quantization](https://colab.research.google.com/github/aashaysocial27-maker/llm-concepts-labs/blob/main/notebooks/07_improve_and_customise.ipynb) (LLM Lab 7) | like quantization: a little less exact for a lot faster; test that the right chunk is still found |
 | 16 · Query rewriting | [LLM 6 · Prompt engineering](https://colab.research.google.com/github/aashaysocial27-maker/llm-concepts-labs/blob/main/notebooks/02_build_the_prompt.ipynb) (LLM Lab 2) | prompt engineering for the search engine: a clear, complete question finds better chunks |
 | 16 · Query rewriting | [LLM 4 · Context window](https://colab.research.google.com/github/aashaysocial27-maker/llm-concepts-labs/blob/main/notebooks/03_count_and_price.ipynb) (LLM Lab 3) | the conversation history (context window) holds what 'and will I be told?' refers to |

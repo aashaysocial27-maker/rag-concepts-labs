@@ -122,7 +122,7 @@ def check_rewrite(fn):
             if err:
                 return None, err
             hits, _ = p.search(q)
-            ok += measure.recall_at(it, [h.chunk for h in hits], 5)
+            ok += measure.hit_at(it, [h.chunk for h in hits], 5)
         return ok, None
 
     mine, err = found(fn)
@@ -171,18 +171,44 @@ def check_cited_ids(fn):
 
 
 # ------------------------------------------------------------------ Lab 7
-def ref_recall_at_k(first_hits: list, k: int) -> float:
+def ref_hit_rate_at_k(first_hits: list, k: int) -> float:
     return sum(1 for r in first_hits if r is not None and r <= k) / len(first_hits)
+
+
+ref_recall_at_k = ref_hit_rate_at_k  # the old name
+
+
+def ref_recall_at_k_true(grades: list, n_relevant: int) -> float:
+    return sum(g > 0 for g in grades) / n_relevant
+
+
+def ref_precision_at_k(grades: list) -> float:
+    return sum(g > 0 for g in grades) / len(grades)
 
 
 def ref_mrr(first_hits: list) -> float:
     return sum(1 / r for r in first_hits if r) / len(first_hits)
 
 
-def check_recall_at_k(fn):
-    return _run(fn, ref_recall_at_k, [([2, 1, 4, None, 3], 1), ([2, 1, 4, None, 3], 3), ([1, 1], 5), ([None], 5)],
-                "recall_at_k", "Count the questions whose first right chunk is at rank k or better (None = not "
+def check_hit_rate_at_k(fn):
+    return _run(fn, ref_hit_rate_at_k, [([2, 1, 4, None, 3], 1), ([2, 1, 4, None, 3], 3), ([1, 1], 5), ([None], 5)],
+                "hit_rate_at_k", "Count the questions whose first right chunk is at rank k or better (None = not "
                 "found), divided by the number of questions.", close=1e-9)
+
+
+check_recall_at_k = check_hit_rate_at_k  # the old name
+
+
+def check_recall_at_k_true(fn):
+    return _run(fn, ref_recall_at_k_true, [([0, 2, 0, 1, 0], 3), ([2, 0, 0], 1), ([0, 0, 0], 2), ([1, 1, 2, 0, 0], 4)],
+                "recall_at_k", "Count the relevant chunks (grade above 0) in the top k, divided by how many relevant "
+                "passages exist in total, found or not.", close=1e-9)
+
+
+def check_precision_at_k(fn):
+    return _run(fn, ref_precision_at_k, [([0, 2, 0, 1, 0],), ([2, 0, 0],), ([0, 0, 0],), ([1, 1, 2, 0, 0],)],
+                "precision_at_k", "Count the relevant chunks (grade above 0) in the top k, divided by k (the length "
+                "of the list).", close=1e-9)
 
 
 def check_mrr(fn):

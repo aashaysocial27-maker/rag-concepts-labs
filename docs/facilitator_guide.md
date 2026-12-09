@@ -58,7 +58,7 @@ Every notebook runs end to end with **Run all**, so skipping a part never breaks
 | 13:15 | 4 | Rewriting follow-ups (exercise) | HyDE |
 | 14:00 | 5 | BM25 vs vector by kind; RRF (exercise); filters; rerank | a real reranker with a key |
 | 15:00 | 6 | Cited IDs (exercise); good search, good answers; the agent | GraphRAG |
-| 15:45 | 7 | recall@k and MRR (exercise); the detective table | add your own question |
+| 15:45 | 7 | hit rate, Recall@k, Precision@k and MRR (exercises); the detective table; the finding-vs-writing 2×2 | add your own question |
 | 16:30 | Quick checks; set the capstone | | Capstone (`08_capstone`) |
 
 ### Two days: everything

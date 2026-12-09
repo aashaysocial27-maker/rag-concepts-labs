@@ -91,7 +91,7 @@ PEAK_PER_SECOND = 10.5
     md("""
 ## Step 3 · Measure it, and fix the weakest kind
 
-Search only first (fast): recall@k with its range, MRR, nDCG, and where it fails.
+Search only first (fast): hit rate@k with its range, Recall@k, Precision@k, MRR, nDCG, and where it fails.
 """),
     code('''display(pd.DataFrame(pipeline.compare({"LLM capstone": baseline_cfg, "yours": CONFIG})))
 # What: Run the test set on the LLM capstone and on yours, and show both. Why: show how much better yours is.
