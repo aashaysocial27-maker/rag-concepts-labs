@@ -1,6 +1,6 @@
 # Lab 5 · Retrieve & rank · a 20-minute guide for managers
 
-**Concepts covered:** 9 BM25 · 10 Hybrid search · 8 Metadata filtering · 11 Reranking
+**Concepts covered:** 13 BM25 · 14 Hybrid search · 15 Metadata filtering · 16 Reranking
 **You need:** the playground link. A Claude key (optional) makes the reranker real.
 
 ## Why this matters to you
@@ -8,7 +8,7 @@ Customers quote reference codes, misspell, mix Hindi and English, and ask about 
 find the right pieces, keep out what the assistant may not read, and put the best piece first, because the
 assistant answers from the first few.
 
-## 1 · Keywords and meaning (5 min) · concepts 9, 10
+## 1 · Keywords and meaning (5 min) · concepts 13, 14
 Open **🔎 4-5 · Rewrite, retrieve & rank**. Type *"I paid PowerCo twice, what does POL-07 say?"*, clear the
 conversation box and switch **Search** between *bm25*, *vector* and *hybrid*.
 
@@ -21,7 +21,7 @@ On the 40 test questions, the right pieces were in the top 5 for 80% (BM25), 95%
 put the best piece first most often. Each method wins different kinds of question, and hybrid is the safest
 short-list.
 
-## 2 · Only what's allowed (5 min) · concept 8
+## 2 · Only what's allowed (5 min) · concept 15
 Type *"Is the reversal time for double bill payments going down to 3 days?"* and untick **Filters**. The top two
 results are a **draft** (POL-12 v8, not approved, says 3 days) and an **old version** (POL-12 v6, 7 days). Tick it
 again: only the current, customer-facing policy (5 working days) comes up.
@@ -31,7 +31,7 @@ filters, on none.
 
 > **Takeaway:** a prompt saying "ignore drafts" can't un-read them. A filter means the assistant never sees them.
 
-## 3 · Put the best piece first (5 min) · concept 11
+## 3 · Put the best piece first (5 min) · concept 16
 Type Asha's follow-up, *"Will I be told about a duplicate bill payment?"*, clear the conversation box, set
 **Rerank** to *offline* and search. The notification section (POL-12 v7 §4: an SMS when the reversal is done)
 moves from **4th to 1st**. A reranker reads the question and each piece together, which is slower but more

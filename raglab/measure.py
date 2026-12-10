@@ -1,4 +1,4 @@
-"""Step 7 · Measure: concepts 14 (hit rate, Recall@K and Precision@K) and 21 (MRR and nDCG).
+"""Step 7 · Measure: concepts 20 (hit rate, Recall@K and Precision@K) and 21 (MRR and nDCG).
 
     from raglab import measure
     GOLDEN = measure.GOLDEN                                     # 40 questions, each with the text that answers it
@@ -47,7 +47,7 @@ def first_hit(item: dict, chunks) -> int | None:
 
 
 def hit_at(item: dict, chunks, k: int) -> bool:
-    """Concept 14, hit rate: is a chunk with the answer in the top k? (Often loosely called "recall@k".)"""
+    """Concept 20, hit rate: is a chunk with the answer in the top k? (Often loosely called "recall@k".)"""
     r = first_hit(item, chunks)
     return r is not None and r <= k
 
@@ -56,14 +56,14 @@ recall_at = hit_at  # the old name, kept so older notebooks still run; it measur
 
 
 def recall_k(item: dict, chunks, k: int) -> float:
-    """Concept 14, Recall@k: the share of the item's relevant passages that appear in the top k."""
+    """Concept 20, Recall@k: the share of the item's relevant passages that appear in the top k."""
     top = chunks[:k]
     found = sum(any(c.doc == doc and norm(phrase) in norm(c.text) for c in top) for doc, phrase, _ in item["relevant"])
     return found / len(item["relevant"])
 
 
 def precision_k(item: dict, chunks, k: int) -> float:
-    """Concept 14, Precision@k: the share of the top k chunks that are relevant (grade 1 or 2). Divides by k, so
+    """Concept 20, Precision@k: the share of the top k chunks that are relevant (grade 1 or 2). Divides by k, so
     with one relevant passage and k=5 the best possible is 0.2: precision rewards sending fewer, better chunks."""
     return sum(grade(item, c) > 0 for c in chunks[:k]) / k
 

@@ -44,7 +44,7 @@ from raglab import answer, bridge, checks, concepts, measure, pipeline
 MODEL = "haiku"          # any model from the LLM track: "haiku", "sonnet", "opus", "gpt", "gemini", ...
 # What: Choose the model that will write answers. Why: start with a cheap, fast one; RAG often lets a small model do well.'''),
     md("""
-## Part A · Ask the model with no documents 🏷️ LLM 14: Hallucinations
+## Part A · Ask the model with no documents 🏷️ LLM 21: Hallucinations
 
 This is the LLM track's starting point: a model on its own. It has never seen ExampleBank's policy.
 """),
@@ -53,10 +53,10 @@ This is the LLM track's starting point: a model on its own. It has never seen Ex
 r = run(MODEL, Request(system="You are ExampleBank's HelpDesk assistant. Be brief.", user=bridge.ASHA))
 # What: Ask Asha's question with no documents. Why: shows what a model says when it has to guess the bank's policy.
 print(r.text)   # What: Print the answer. Why: read how confident it sounds.
-print(f"\\n({r.provider}) Our policy says 5 working days. Fluent, confident and not our policy: LLM concept 14.")
+print(f"\\n({r.provider}) Our policy says 5 working days. Fluent, confident and not our policy: LLM concept 21.")
 # What: Print who answered and what the policy really says. Why: a fluent wrong answer is the problem RAG solves.'''),
     md("""
-## Part B · Put the whole library in the prompt 🏷️ LLM 4: Context window · LLM 12: Token pricing
+## Part B · Put the whole library in the prompt 🏷️ LLM 12: Context window · LLM 13: Token pricing
 
 The LLM track grounded answers by sending the documents. Why not send all of them? The course library is 21 short
 excerpts; ExampleBank's real one is 2,400 documents, about **30,000 chunks**.
@@ -69,7 +69,7 @@ display(pd.DataFrame(bridge.cost_table(MODEL)))
 Even when a library fits the window, every question pays for all of it, and the model has to pick the current,
 customer-facing policy out of old versions, drafts and staff notes.
 
-**✏️ Exercise 1 (LLM 12).** Write `monthly(input_tokens, output_tokens, model, per_day)`: the cost of a month (30
+**✏️ Exercise 1 (LLM 13).** Write `monthly(input_tokens, output_tokens, model, per_day)`: the cost of a month (30
 days) of answers. Prices are on `models.get(model).price_in` and `.price_out`, in dollars per **million** tokens.
 """),
     code('''from llmlab import models   # What: Load the model price list. Why: cost is tokens times price.
@@ -95,7 +95,7 @@ monthly = checks.check_monthly(monthly)   # What: Check your function. Why: the 
 print(f"RAG on {MODEL}, 905 tokens in, 120 out, 300,000 a day: ${monthly(905, 120, MODEL, 300_000):,.0f} a month")
 # What: Print the monthly cost of RAG at 300,000 answers a day. Why: sending a few small chunks keeps the bill affordable.'''),
     md("""
-## Part C · The LLM capstone's way 🏷️ LLM 15: Grounding · LLM Lab 6: search
+## Part C · The LLM capstone's way 🏷️ LLM 22: Grounding · LLM Lab 6: search
 
 The LLM capstone searched whole articles by keyword and sent the top 3. Here it is on ExampleBank, next to the other
 ways. Look at **sources**: what did each way let the model read?
@@ -124,7 +124,7 @@ display(pd.DataFrame(answer.citations(out["raw"], out["context"])))
 # What: Show each citation and whether its source supports it. Why: a citation must point to a chunk that says it.'''),
     md("""
 Now the follow-up. Search sees only *"and will I be told?"*: no bill, no duplicate, no payment. **Query rewriting**
-(concept 16) uses the conversation, which the LLM track met as the context window holding the history (LLM 4).
+(concept 11) uses the conversation, which the LLM track met as the context window holding the history (LLM 12).
 """),
     code('''history = [bridge.ASHA, out["answer"]]
 # What: The conversation so far: Asha's question and the answer. Why: a follow-up only makes sense with it.

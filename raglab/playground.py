@@ -207,7 +207,7 @@ def build_ui():
                 bd = gr.Number(bridge.PER_DAY, label="Questions a day", precision=0, scale=1)
             bb = gr.Button("Answer four ways", variant="primary")
             bt = gr.Dataframe(label="Answers", wrap=True)
-            bc = gr.Dataframe(label="At ExampleBank's real size (30,000 chunks): tokens and cost (LLM 4, 12)")
+            bc = gr.Dataframe(label="At ExampleBank's real size (30,000 chunks): tokens and cost (LLM 12, 13)")
             bb.click(bridge_view, [bq, bm, bd, session], [bt, bc])
 
         with gr.Tab("📄 1 · Collect & parse"):
@@ -228,12 +228,12 @@ def build_ui():
 
         with gr.Tab("✂️ 2 · Chunk"):
             gr.HTML(header(2))
-            gr.Markdown(concepts.from_llm_box(3, 19, 18))
+            gr.Markdown(concepts.from_llm_box(3, 4, 5))
             with gr.Row():
                 cd = gr.Dropdown(keys_docs, value="pol-12-v7", label="Document")
                 cs = gr.Radio(chunk.STRATEGIES, value="heading", label="Strategy")
                 cz = gr.Slider(15, 150, 60, step=5, label="Words per chunk (fixed, sentence)")
-                cx = gr.Checkbox(False, label="Contextual prefix (18)")
+                cx = gr.Checkbox(False, label="Contextual prefix (5)")
             cinfo = gr.Markdown()
             ct = gr.Dataframe(wrap=True)
             for c in (cd, cs, cz, cx):
@@ -246,7 +246,7 @@ def build_ui():
 
         with gr.Tab("🧭 3 · Embed & index"):
             gr.HTML(header(3))
-            gr.Markdown(concepts.from_llm_box(4, 5, 15, 7))
+            gr.Markdown(concepts.from_llm_box(6, 7, 8, 10))
             with gr.Row():
                 ea = gr.Textbox(bridge.ASHA, label="A")
                 eb = gr.Textbox("Duplicate bill payments are reversed within 5 working days of your report.", label="B")
@@ -256,31 +256,31 @@ def build_ui():
             et = gr.Dataframe()
             ex = gr.Markdown()
             eb_btn.click(cosine_view, [ea, eb, ec, em, session], [et, ex])
-            gr.Markdown("**HNSW (15):** how many vectors each search compares with the question, and how often it "
+            gr.Markdown("**HNSW (8):** how many vectors each search compares with the question, and how often it "
                         "still finds the true 10 nearest. Building takes a few seconds.")
             hn = gr.Slider(500, 5000, 3000, step=500, label="Vectors in the library")
             hb = gr.Button("Brute force vs HNSW")
             ht = gr.Dataframe()
             hb.click(hnsw_view, hn, ht)
-            gr.Code(store.PGVECTOR_SQL, language="sql", label="The same in PostgreSQL with pgvector (7)")
+            gr.Code(store.PGVECTOR_SQL, language="sql", label="The same in PostgreSQL with pgvector (10)")
 
         with gr.Tab("🔎 4-5 · Rewrite, retrieve & rank"):
             gr.HTML(header(4) + header(5))
-            gr.Markdown(concepts.from_llm_box(16, 17, 9, 10, 8, 11))
+            gr.Markdown(concepts.from_llm_box(11, 12, 13, 14, 15, 16))
             sq = gr.Textbox(bridge.ASHA_FOLLOW_UP, label="Customer's message")
             sh = gr.Textbox(bridge.ASHA + "\nDuplicate bill payments are reversed within 5 working days of your "
                             "report [POL-12 v7 §3].", lines=2, label="Conversation so far (customer, assistant, "
                                                                      "... one per line; empty for none)")
             offline_or_models = ["off", "offline"] + [k for _, k in model_choices]
             with gr.Row():
-                sm = gr.Radio(["bm25", "vector", "hybrid"], value="hybrid", label="Search (9, 10)")
-                sf = gr.Checkbox(True, label="Filters: active, customer-facing only (8)")
-                sx = gr.Checkbox(True, label="Contextual prefix (18)")
+                sm = gr.Radio(["bm25", "vector", "hybrid"], value="hybrid", label="Search (13, 14)")
+                sf = gr.Checkbox(True, label="Filters: active, customer-facing only (15)")
+                sx = gr.Checkbox(True, label="Contextual prefix (5)")
                 sk = gr.Slider(1, 10, 5, step=1, label="k")
             with gr.Row():
-                sr = gr.Dropdown(offline_or_models, value="off", label="Rewrite the query (16)")
-                sy = gr.Dropdown(offline_or_models, value="off", label="HyDE (17)")
-                sre = gr.Dropdown(offline_or_models, value="off", label="Rerank (11)")
+                sr = gr.Dropdown(offline_or_models, value="off", label="Rewrite the query (11)")
+                sy = gr.Dropdown(offline_or_models, value="off", label="HyDE (12)")
+                sre = gr.Dropdown(offline_or_models, value="off", label="Rerank (16)")
                 se = gr.Dropdown(embed.MODELS, value=embed.TOY, label="Embedding model")
             sb = gr.Button("Search", variant="primary")
             si = gr.Markdown()
@@ -289,7 +289,7 @@ def build_ui():
 
         with gr.Tab("💬 6 · Answer & cite"):
             gr.HTML(header(6))
-            gr.Markdown(concepts.from_llm_box(13, 12, 20))
+            gr.Markdown(concepts.from_llm_box(17, 18, 19))
             aq = gr.Textbox(bridge.ASHA, label="Customer's message")
             ah = gr.Textbox("", lines=2, label="Conversation so far (one message per line)")
             with gr.Row():
@@ -300,9 +300,9 @@ def build_ui():
             with gr.Row():
                 aa = gr.Textbox(label="Answer", lines=4)
                 ag = gr.Textbox(label="After the citation guard (only supported claims)", lines=4)
-            ac = gr.Dataframe(label="Citations (13): each claim and the sentence it came from", wrap=True)
+            ac = gr.Dataframe(label="Citations (17): each claim and the sentence it came from", wrap=True)
             ab.click(answer_view, [aq, ah, am, aset, session], [aa, ag, ainfo, ac])
-            gr.Markdown("**Agentic RAG (12):** the model (or the offline policy) decides what to search, and when "
+            gr.Markdown("**Agentic RAG (18):** the model (or the offline policy) decides what to search, and when "
                         "it has enough.")
             with gr.Row():
                 gq = gr.Textbox("I paid PowerCo twice with my card: is that a dispute or a duplicate?",
@@ -312,7 +312,7 @@ def build_ui():
             gb = gr.Button("Run the agent")
             gt = gr.Dataframe(wrap=True)
             gb.click(agent_view, [gq, gm, session], gt)
-            gr.Markdown("**GraphRAG (20):** entities and the chunks that mention them.")
+            gr.Markdown("**GraphRAG (19):** entities and the chunks that mention them.")
             rq = gr.Textbox("Which policies can lead to a refund?", label="Question")
             rb = gr.Button("Ask the graph")
             ri = gr.Markdown()
@@ -322,7 +322,7 @@ def build_ui():
 
         with gr.Tab("📏 7 · Measure"):
             gr.HTML(header(7))
-            gr.Markdown(concepts.from_llm_box(14, 21))
+            gr.Markdown(concepts.from_llm_box(20, 21))
             mp = gr.CheckboxGroup(list(SETTINGS), value=list(SETTINGS)[:3], label="Pipelines to compare")
             mk = gr.Slider(1, 10, 5, step=1, label="k")
             mb = gr.Button("Measure on the 40 test questions", variant="primary")

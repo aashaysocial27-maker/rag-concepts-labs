@@ -1,4 +1,4 @@
-"""Lab 5 · Retrieve & rank: concepts 9 (BM25), 10 (hybrid search), 8 (metadata filtering) and 11 (reranking)."""
+"""Lab 5 · Retrieve & rank: concepts 13 (BM25), 14 (hybrid search), 15 (metadata filtering) and 16 (reranking)."""
 from nbcommon import SETUP, code, colab_badge, concept_header, concept_tag, md, playground, quick_check
 
 NAME = "05_retrieve_and_rank"
@@ -26,7 +26,7 @@ cfg = pipeline.Config(context=True, rewrite="offline")
 r = pipeline.Pipeline(cfg).retriever
 # What: Get the pipeline's search engine. Why: to try keyword, meaning and hybrid search directly.'''),
     md(f"""
-## Part A · BM25: rare words count most {concept_tag(9)}
+## Part A · BM25: rare words count most {concept_tag(13)}
 
 BM25 scores a chunk for each query word it contains: more for **rare** words (inverse document frequency), with
 diminishing returns for repeats, and a little less for long chunks. *"PowerCo"* and *"POL-07"* are rare and telling;
@@ -56,7 +56,7 @@ display(pd.DataFrame(kinds).round(2))
     md(f"""
 Each wins different kinds: BM25 the **codes**, vectors the **messy** (Hinglish, typos) and **paraphrase** ones.
 
-## Part B · Hybrid search: both, fused {concept_tag(10)}
+## Part B · Hybrid search: both, fused {concept_tag(14)}
 
 Run both searches and fuse the two rankings with **reciprocal rank fusion** (RRF): a chunk earns 1/(60 + rank) from
 each list. Ranks, not scores, because BM25 scores and cosine similarities are on different scales. LLM Lab 6, Part E
@@ -102,7 +102,7 @@ display(pd.DataFrame({"BM25": pd.Series(lists[0][:5]), "vector": pd.Series(lists
 Hybrid is rarely the best on every kind; it's the safest **short-list**: what either search finds well, it finds.
 Its order is often muddled, which Part D fixes.
 
-## Part C · Metadata filtering: only what's allowed 🏷️ Concept 8: Metadata filtering
+## Part C · Metadata filtering: only what's allowed 🏷️ Concept 15: Metadata filtering
 
 Vectors can't tell POL-12 v7 from the superseded v6, the draft v8 or the staff-only goodwill note (Lab 3). The
 metadata collected in Lab 1 can. Filter **before** ranking: `status = active` and `audience = customer`.
@@ -123,7 +123,7 @@ or internal text reaches the model on a quarter of the questions. A system promp
 un-read them; a filter means the model never sees them. It's LLM Lab 6's injection defence (ground only on trusted
 sources), done in the search. Filters can also narrow by **product** when you know it (`{"product": "cards"}`).
 
-## Part D · Reranking: read the short-list closely 🏷️ Concept 11: Reranking
+## Part D · Reranking: read the short-list closely 🏷️ Concept 16: Reranking
 
 Search compares two vectors made separately. A **reranker** reads the question and each short-listed chunk
 **together** and scores how well the chunk answers it; it's slower, so it only sees the top 20. The offline one is a

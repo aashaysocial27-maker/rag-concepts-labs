@@ -14,12 +14,12 @@ Open **🌉 From LLM to RAG** and click **Answer four ways** with Asha's questio
 electricity bill. How long will the refund take?"*
 - **The model alone** doesn't know ExampleBank's policy. It guesses, or it says it doesn't know.
 - **The whole library in every prompt** answers here, because the course's library is tiny, but it also reads
-  the old, draft and internal documents. At ExampleBank's real size it doesn't fit in the context window (LLM 4).
+  the old, draft and internal documents. At ExampleBank's real size it doesn't fit in the context window (LLM 12).
 - **The LLM capstone's design** (search whole documents, send the top 3) works, but reads thousands of tokens a
   question, and nothing stops it reading an old or draft version.
 - **RAG** sends 5 short pieces, filtered to current, customer-facing text.
 
-## 2 · What it costs (5 min) · LLM 12
+## 2 · What it costs (5 min) · LLM 13
 Read the second table: tokens per question and cost a month at 300,000 questions a day. Tokens are what you pay
 for. RAG reads a fraction of what the LLM capstone's design reads.
 

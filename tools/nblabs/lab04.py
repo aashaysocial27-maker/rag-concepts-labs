@@ -1,4 +1,4 @@
-"""Lab 4 · Rewrite the query: concepts 16 (query rewriting) and 17 (HyDE)."""
+"""Lab 4 · Rewrite the query: concepts 11 (query rewriting) and 12 (HyDE)."""
 from nbcommon import SETUP, code, colab_badge, concept_header, concept_tag, md, playground, quick_check
 
 NAME = "04_rewrite_the_query"
@@ -29,7 +29,7 @@ FOLLOW_UPS = [g for g in measure.GOLDEN if g["history"]]
 p = pipeline.Pipeline(pipeline.Config(context=True))
 # What: Build a pipeline with chunk context (Lab 2). Why: the setup we improve on.'''),
     md(f"""
-## Part A · Follow-ups have no subject {concept_tag(16)}
+## Part A · Follow-ups have no subject {concept_tag(11)}
 
 Three test questions are follow-ups. Search them exactly as typed, then rewritten with the conversation.
 """),
@@ -50,7 +50,7 @@ for it in FOLLOW_UPS:   # What: Go through each follow-up. Why: compare typed an
 display(pd.DataFrame(rows))   # What: Show the table. Why: rewritten questions find the right chunk far more often.'''),
     md("""
 The subject (*a duplicate bill payment*, *a SWIFT transfer*, *a stolen card*) is in the conversation, which the
-LLM track kept in the context window (LLM 4). Search doesn't see the conversation: the rewrite puts it back.
+LLM track kept in the context window (LLM 12). Search doesn't see the conversation: the rewrite puts it back.
 
 **✏️ Exercise 1.** Write your own `my_rewrite(question, history)`. `history` alternates customer, assistant; the
 customer's earlier message is `history[-2]`. The check runs search on the three follow-ups with your rewrite.
@@ -84,9 +84,9 @@ my_rewrite = checks.check_rewrite(my_rewrite)
 my_rewrite = checks.check_rewrite(my_rewrite)
 # What: Check your function. Why: makes sure it works on the test follow-ups.'''),
     md(f"""
-## Part B · Let a model rewrite it {concept_tag(16)}
+## Part B · Let a model rewrite it {concept_tag(11)}
 
-Rules cover the subjects we wrote down. A model (prompt engineering, LLM 6) handles any conversation. Without a key,
+Rules cover the subjects we wrote down. A model (prompt engineering, LLM 7) handles any conversation. Without a key,
 the offline rules stand in.
 """),
     code('''print(rewrite.REWRITE_SYSTEM, "\\n")
@@ -98,7 +98,7 @@ for it in FOLLOW_UPS + [measure.GOLDEN[0]]:
     print(f"{it['question']!r:45} -> {q!r}   ({who})")
     # What: Print the question, the rewrite and who did it. Why: check the rewrites are faithful.'''),
     md("""
-Every rewrite is one more model call before search: tokens (LLM 12) and time. Only rewrite when you must (here: a
+Every rewrite is one more model call before search: tokens (LLM 13) and time. Only rewrite when you must (here: a
 message with a history), and use a small, fast model.
 """),
     code('''m = models.get(MODEL)   # What: Look up the model's prices. Why: rewriting costs a call per follow-up.
@@ -109,11 +109,11 @@ cost = (200 * m.price_in + 25 * m.price_out) / 1e6 * calls * 30
 print(f"Rewriting 30% of 300,000 messages a day on {m.label}: about ${cost:,.0f} a month, and one extra call's wait each time.")
 # What: Print the monthly cost and the extra wait. Why: weigh it against the right answers it buys.'''),
     md(f"""
-## Part C · HyDE: search with a pretend answer {concept_tag(17)}
+## Part C · HyDE: search with a pretend answer {concept_tag(12)}
 
 Questions and documents are written differently: *"how long will the refund take?"* vs *"duplicate bill payments
 are reversed within 5 working days"*. HyDE asks a model to **write a pretend answer** with no documents, then
-searches with that. It's the LLM track's hallucination (LLM 14), used on purpose: it sounds like a policy, so it
+searches with that. It's the LLM track's hallucination (LLM 21), used on purpose: it sounds like a policy, so it
 lands near policies. It's only used to search, never shown.
 """),
     code('''for q in [bridge.ASHA, "Do SMS alerts cost anything abroad?", "paisa do baar kat gaya bijli bill ka, kab wapas milega?"]:

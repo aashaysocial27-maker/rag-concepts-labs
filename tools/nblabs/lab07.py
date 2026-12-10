@@ -1,4 +1,4 @@
-"""Lab 7 · Measure: concepts 14 (hit rate, Recall@k, Precision@k) and 21 (MRR and nDCG), plus answer correctness."""
+"""Lab 7 · Measure: concepts 20 (hit rate, Recall@k, Precision@k) and 21 (MRR and nDCG), plus answer correctness."""
 from nbcommon import SETUP, code, colab_badge, concept_header, concept_tag, md, playground, quick_check
 
 NAME = "07_measure"
@@ -23,7 +23,7 @@ answer is generation. You measure both, separately. It's the LLM track's test se
 from raglab import checks, measure, pipeline
 # What: Load the course helpers: checks, measuring and the pipeline. Why: they let you measure search quality without the plumbing.'''),
     md(f"""
-## Part A · The test set {concept_tag(14)}
+## Part A · The test set {concept_tag(20)}
 
 40 questions written the way customers write, each labelled with the text that answers it: a document and a key
 phrase, graded **2** (contains the answer) or **1** (helps). Labels name text, not chunk IDs, so the same set
@@ -79,7 +79,7 @@ display(pd.DataFrame([{"k": k, "hit rate@k": round(hit_rate_at_k(hits, k), 3)} f
 # What: Show hit rate at 1, 3, 5 and 10. Why: how many chunks you need to send to catch the answer.
 print("MRR:", round(mrr(hits), 3))   # What: Print the MRR. Why: one number for how high the answer ranks.'''),
     md(f"""
-## Part B · Found it, found all of it, or found mostly noise? {concept_tag(14)}
+## Part B · Found it, found all of it, or found mostly noise? {concept_tag(20)}
 
 A question can need more than one passage (a fee and its exception; a rule and the form to use). Three scores:
 

@@ -13,15 +13,15 @@ QUIZ = {
     0: [
         ("The LLM track's assistant answered from 13 short articles. Why can't ExampleBank just put its whole library "
          "in every prompt?",
-         ["Models refuse long prompts", "It doesn't fit the context window (LLM 4), and even where it would, every "
-          "question pays for millions of input tokens (LLM 12)", "Libraries are private", "It would be too accurate"],
+         ["Models refuse long prompts", "It doesn't fit the context window (LLM 12), and even where it would, every "
+          "question pays for millions of input tokens (LLM 13)", "Libraries are private", "It would be too accurate"],
          "b", "About 4.8 million tokens of documents: over the window, and about $0.48 a question on Haiku."),
         ("With no documents, the model says duplicates are reversed 'within 3 to 5 business days'. ExampleBank's "
          "policy says 5 working days. What is that?",
-         ["A rounding difference", "A hallucination (LLM 14): fluent, confident, not your policy",
+         ["A rounding difference", "A hallucination (LLM 21): fluent, confident, not your policy",
           "A retrieval error", "A citation"], "b", "RAG's whole job is to put the right text in front of the model."),
         ("Which LLM concept does RAG's 'answer & cite' step reuse directly?",
-         ["Temperature", "Grounding with IDs (LLM 15)", "LoRA", "Tokenization"], "b",
+         ["Temperature", "Grounding with IDs (LLM 22)", "LoRA", "Tokenization"], "b",
          "RAG supplies the sources and their IDs; the citation check and guard are the same as in LLM Lab 6."),
     ],
     1: [
@@ -52,7 +52,7 @@ QUIZ = {
          "search find it for Asha?", ["A bigger model", "A contextual prefix: '[From POL-12 v7, Duplicate card "
                                       "and bill payments, §3 Timeline]'", "Removing the heading",
                                       "Higher temperature"], "b",
-         "Contextual retrieval (concept 18). Prompt caching (LLM 10) makes writing 30,000 prefixes affordable."),
+         "Contextual retrieval (concept 5). Prompt caching (LLM 17) makes writing 30,000 prefixes affordable."),
     ],
     3: [
         ("Cosine similarity of 0.95 between a question and a chunk means...",
@@ -66,7 +66,7 @@ QUIZ = {
         ("ExampleBank already runs PostgreSQL. Why might pgvector beat a separate vector database?",
          ["It's always faster", "Vectors live next to the rows and their metadata: one system, one backup, filters in "
           "the same SQL query", "It has better embeddings", "It doesn't need an index"], "b",
-         "Choose like a model (LLM 16): requirements first, then test at your scale."),
+         "Choose like a model (LLM 1): requirements first, then test at your scale."),
     ],
     4: [
         ("After 'I was charged twice…', Asha writes 'and will I be told?'. Why does search fail on it as typed?",
@@ -75,7 +75,7 @@ QUIZ = {
          "Rewrite it with the history: 'Will I be told about a duplicate bill payment?'"),
         ("HyDE searches with...", ["the question's keywords", "a made-up answer, because answers look more like "
                                    "documents than questions do", "the user's history", "the top chunk"], "b",
-         "The pretend answer may be wrong (LLM 14); it's only used to search, never shown."),
+         "The pretend answer may be wrong (LLM 21); it's only used to search, never shown."),
         ("When can HyDE hurt?", ["Never", "When the pretend answer goes off on the wrong topic, it pulls the wrong "
                                  "chunks", "When the question is long", "Only with BM25"], "b",
          "Measure it by kind of question; keep it only where it helps."),
@@ -96,7 +96,7 @@ QUIZ = {
         ("Every sentence of an answer cites a chunk ID. Is it correct?",
          ["Yes, citations prove it", "Not necessarily: check that the cited chunk actually says it (numbers and words)",
           "Only if the model is big", "Only if k is 5"], "b",
-         "A citation to the wrong chunk is a hallucination with a footnote (LLM 14, 15)."),
+         "A citation to the wrong chunk is a hallucination with a footnote (LLM 21, 22)."),
         ("When does agentic RAG help most?",
          ["Simple, one-fact questions", "Questions with several parts, or where the first search finds nothing "
           "useful", "When there are no documents", "When latency must be lowest"], "b",

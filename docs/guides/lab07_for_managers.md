@@ -1,13 +1,13 @@
 # Lab 7 · Measure · a 15-minute guide for managers
 
-**Concepts covered:** 14 Hit rate, Recall@k & Precision@k · 21 MRR and nDCG · answer correctness
+**Concepts covered:** 20 Hit rate, Recall@k & Precision@k · 21 MRR and nDCG · answer correctness
 **You need:** the playground link. No code, no account.
 
 ## Why this matters to you
 Every change (a new parser, chunk size, embedding model, reranker) can make search better on some questions and
 worse on others. A test set of real questions, each labelled with the text that answers it, tells you which.
 
-## 1 · The scores (6 min) · concepts 14, 21
+## 1 · The scores (6 min) · concepts 20, 21
 Open **📏 7 · Measure**, keep the first three pipelines ticked and click **Measure on the 40 test questions**.
 - **hit rate@5**: in what share of questions was a piece with the answer among the 5 the model reads?
 - **Recall@5**: of all the pieces a full answer needs, what share were among those 5?

@@ -1,4 +1,4 @@
-"""Lab 6 · Answer & cite: concepts 13 (citations), 12 (agentic RAG) and 20 (GraphRAG)."""
+"""Lab 6 · Answer & cite: concepts 17 (citations), 18 (agentic RAG) and 19 (GraphRAG)."""
 from nbcommon import SETUP, code, colab_badge, concept_header, concept_tag, md, playground, quick_check
 
 NAME = "06_answer_and_cite"
@@ -27,9 +27,9 @@ MODEL = "haiku"   # What: Choose the model that writes answers. Why: start cheap
 p = pipeline.Pipeline(pipeline.Config(**{**pipeline.TUNED.__dict__, "model": MODEL}))
 # What: Build the tuned pipeline with that model. Why: the best settings from Labs 1-5.'''),
     md(f"""
-## Part A · Answer with citations {concept_tag(13)}
+## Part A · Answer with citations {concept_tag(17)}
 
-The system prompt is the LLM track's grounding prompt (LLM 15), with ExampleBank's chunk IDs as sources:
+The system prompt is the LLM track's grounding prompt (LLM 22), with ExampleBank's chunk IDs as sources:
 """),
     code('''print(answer.SYSTEM, "\\n")   # What: Print the answering instructions. Why: they require a citation on every claim.
 out = p.ask(bridge.ASHA)   # What: Ask Asha's question. Why: follow it to a cited answer.
@@ -107,11 +107,11 @@ display(pd.DataFrame(rows))
 Without a key, the offline reader answers (it picks the best sentence; not a model). The difference between the
 rows is search, not the model.
 
-## Part C · Agentic RAG: let the model decide what to search {concept_tag(12)}
+## Part C · Agentic RAG: let the model decide what to search {concept_tag(18)}
 
 *"I paid PowerCo twice with my card: is that a dispute or a duplicate?"* has two parts, and the answer is spread
 over POL-07 (disputes) and POL-12 (duplicates). An agent loops: **decide → search → read**, until its notes cover
-the question. With a key, the model decides (structured output, LLM 9; thinking about retrieval, LLM 19); offline, a
+the question. With a key, the model decides (structured output, LLM 20; thinking about retrieval, LLM 3); offline, a
 simple policy does: one search per part, and a reworded second search when the first finds nothing good.
 """),
     code('''q = "I paid PowerCo twice with my card: is that a dispute or a duplicate?"
@@ -132,7 +132,7 @@ Each loop is another search, and with a model another call: more tokens and more
 (`max_steps`), and use an agent for the questions that need it (several parts, or a first search that fails),
 not for every *"what are your opening hours?"*.
 
-## Part D · GraphRAG: follow the relationships 🏷️ Concept 20: GraphRAG
+## Part D · GraphRAG: follow the relationships 🏷️ Concept 19: GraphRAG
 
 *"Which policies can lead to a refund?"* isn't answered by any one chunk: it's a list spread over the library.
 Top-5 search returns the 5 most similar chunks, which may all come from one or two documents. A **graph** of
@@ -158,7 +158,7 @@ print("Top-5 search instead:", ", ".join(h.chunk.label for h in hits))
 # What: Draw the graph around "Refund". Why: a picture makes the links easy to check.'''),
     md("""
 Here entities are found by a list of patterns. A real GraphRAG has a model extract entities and relationships
-from every chunk (structured output, LLM 9) and summarises groups of them; that costs a model call per chunk at
+from every chunk (structured output, LLM 20) and summarises groups of them; that costs a model call per chunk at
 indexing time, like contextual retrieval (Lab 2). With a key, try the model on three chunks:
 """),
     code('''for c in chunks[:3]:   # What: Take the first three chunks. Why: compare two ways of finding what they mention.

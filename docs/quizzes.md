@@ -5,13 +5,13 @@ Three questions per lab. Answers: [quiz_answers.md](quiz_answers.md).
 ## Lab 0
 
 1. The LLM track's assistant answered from 13 short articles. Why can't ExampleBank just put its whole library in every prompt?
-   - a) It doesn't fit the context window (LLM 4), and even where it would, every question pays for millions of input tokens (LLM 12)
+   - a) It doesn't fit the context window (LLM 12), and even where it would, every question pays for millions of input tokens (LLM 13)
    - b) It would be too accurate
    - c) Models refuse long prompts
    - d) Libraries are private
 
 2. With no documents, the model says duplicates are reversed 'within 3 to 5 business days'. ExampleBank's policy says 5 working days. What is that?
-   - a) A hallucination (LLM 14): fluent, confident, not your policy
+   - a) A hallucination (LLM 21): fluent, confident, not your policy
    - b) A rounding difference
    - c) A retrieval error
    - d) A citation
@@ -20,7 +20,7 @@ Three questions per lab. Answers: [quiz_answers.md](quiz_answers.md).
    - a) Temperature
    - b) LoRA
    - c) Tokenization
-   - d) Grounding with IDs (LLM 15)
+   - d) Grounding with IDs (LLM 22)
 
 ## Lab 1
 

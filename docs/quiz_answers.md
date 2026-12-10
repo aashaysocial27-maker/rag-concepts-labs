@@ -3,13 +3,13 @@
 ## Lab 0
 
 1. The LLM track's assistant answered from 13 short articles. Why can't ExampleBank just put its whole library in every prompt?
-   **a) It doesn't fit the context window (LLM 4), and even where it would, every question pays for millions of input tokens (LLM 12)**. About 4.8 million tokens of documents: over the window, and about $0.48 a question on Haiku.
+   **a) It doesn't fit the context window (LLM 12), and even where it would, every question pays for millions of input tokens (LLM 13)**. About 4.8 million tokens of documents: over the window, and about $0.48 a question on Haiku.
 
 2. With no documents, the model says duplicates are reversed 'within 3 to 5 business days'. ExampleBank's policy says 5 working days. What is that?
-   **a) A hallucination (LLM 14): fluent, confident, not your policy**. RAG's whole job is to put the right text in front of the model.
+   **a) A hallucination (LLM 21): fluent, confident, not your policy**. RAG's whole job is to put the right text in front of the model.
 
 3. Which LLM concept does RAG's 'answer & cite' step reuse directly?
-   **d) Grounding with IDs (LLM 15)**. RAG supplies the sources and their IDs; the citation check and guard are the same as in LLM Lab 6.
+   **d) Grounding with IDs (LLM 22)**. RAG supplies the sources and their IDs; the citation check and guard are the same as in LLM Lab 6.
 
 ## Lab 1
 
@@ -31,7 +31,7 @@
    **d) Small pieces match a question precisely; the section gives the model enough context to answer**. 'Reversed within 5 working days' is found as a sentence; the model then reads §3–§4, so it can say how Asha will be told too.
 
 3. POL-12 §3 says 'reversed within 5 working days' but never 'charged twice' or 'electricity'. What helps search find it for Asha?
-   **b) A contextual prefix: '[From POL-12 v7, Duplicate card and bill payments, §3 Timeline]'**. Contextual retrieval (concept 18). Prompt caching (LLM 10) makes writing 30,000 prefixes affordable.
+   **b) A contextual prefix: '[From POL-12 v7, Duplicate card and bill payments, §3 Timeline]'**. Contextual retrieval (concept 5). Prompt caching (LLM 17) makes writing 30,000 prefixes affordable.
 
 ## Lab 3
 
@@ -42,7 +42,7 @@
    **a) To find near neighbours without comparing the question with every one of millions of vectors, accepting a small chance of missing one**. Measure the trade-off: vectors compared vs recall against exact search.
 
 3. ExampleBank already runs PostgreSQL. Why might pgvector beat a separate vector database?
-   **d) Vectors live next to the rows and their metadata: one system, one backup, filters in the same SQL query**. Choose like a model (LLM 16): requirements first, then test at your scale.
+   **d) Vectors live next to the rows and their metadata: one system, one backup, filters in the same SQL query**. Choose like a model (LLM 1): requirements first, then test at your scale.
 
 ## Lab 4
 
@@ -50,7 +50,7 @@
    **d) The subject (a duplicate bill payment) is in the conversation, not in the message, so search has nothing to match**. Rewrite it with the history: 'Will I be told about a duplicate bill payment?'
 
 2. HyDE searches with...
-   **a) a made-up answer, because answers look more like documents than questions do**. The pretend answer may be wrong (LLM 14); it's only used to search, never shown.
+   **a) a made-up answer, because answers look more like documents than questions do**. The pretend answer may be wrong (LLM 21); it's only used to search, never shown.
 
 3. When can HyDE hurt?
    **b) When the pretend answer goes off on the wrong topic, it pulls the wrong chunks**. Measure it by kind of question; keep it only where it helps.
@@ -69,7 +69,7 @@
 ## Lab 6
 
 1. Every sentence of an answer cites a chunk ID. Is it correct?
-   **a) Not necessarily: check that the cited chunk actually says it (numbers and words)**. A citation to the wrong chunk is a hallucination with a footnote (LLM 14, 15).
+   **a) Not necessarily: check that the cited chunk actually says it (numbers and words)**. A citation to the wrong chunk is a hallucination with a footnote (LLM 21, 22).
 
 2. When does agentic RAG help most?
    **b) Questions with several parts, or where the first search finds nothing useful**. Each extra search costs time and tokens: let it decide, but cap the steps.

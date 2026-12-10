@@ -17,9 +17,9 @@ choosing a setting for each of the seven steps, prove it's better on the 40 test
 questions a day, and write the one-page summary a manager needs to say yes.
 
 > ### 🎯 Concepts used
-> All seven steps: **1** collect & parse (1, 2) · **2** chunk (3, 19, 18) · **3** embed & index (4, 5, 15, 6, 7) ·
-> **4** rewrite (16, 17) · **5** retrieve & rank (9, 10, 8, 11) · **6** answer & cite (13, 12, 20) · **7** measure
-> (14, 21). And from the LLM track: model choice (LLM 16), token pricing (12), grounding (15), the test set.
+> All seven steps: **1** collect & parse (1, 2) · **2** chunk (3, 4, 5) · **3** embed & index (6, 7, 8, 9, 10) ·
+> **4** rewrite (11, 12) · **5** retrieve & rank (13, 14, 15, 16) · **6** answer & cite (17, 18, 19) · **7** measure
+> (20, 21). And from the LLM track: model choice (LLM 1), token pricing (13), grounding (22), the test set.
 
 | Step | You do | Time |
 |---|---|---|
@@ -130,7 +130,7 @@ display(pd.DataFrame([{k: s[k] for k in ("label", "recall", "mrr", "forbidden_re
     md("""
 ## Step 5 · Cost, latency and capacity
 
-300,000 questions a day, a peak of 10.5 a second (the Advanced deck's numbers). Tokens decide the cost (LLM 12);
+300,000 questions a day, a peak of 10.5 a second (the Advanced deck's numbers). Tokens decide the cost (LLM 13);
 each model call before the answer (rewrite, HyDE, rerank) adds cost **and** waiting. The latency figures are
 assumptions to replace with your own measurements.
 """),

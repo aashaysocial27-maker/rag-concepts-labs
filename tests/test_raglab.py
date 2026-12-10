@@ -15,7 +15,7 @@ from raglab import (answer, bridge, checks, chunk, concepts, corpus_data, embed,
 def test_concepts_and_bridge():
     concepts.check()
     assert all(concepts.LLM_BRIDGE.get(i) for i in range(1, 22)), "every RAG concept names the LLM concepts it builds on"
-    assert "From the LLM track" in concepts.from_llm_box(13)
+    assert "From the LLM track" in concepts.from_llm_box(17)
 
 
 def test_sources_are_built_from_the_corpus():

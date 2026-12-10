@@ -1,4 +1,4 @@
-"""Lab 3 · Embed & index: concepts 4, 5, 15, 6 and 7."""
+"""Lab 3 · Embed & index: concepts 6, 7, 8, 9 and 10."""
 from nbcommon import SETUP, code, colab_badge, concept_header, concept_tag, md, playground, quick_check
 
 NAME = "03_embed_and_index"
@@ -28,7 +28,7 @@ EMBEDDING = embed.TOY            # or "embeddings: OpenAI" / "embeddings: Gemini
 print("Embedding models you can use now:", embed.available())
 # What: Print the embedding models available now. Why: know which ones you can compare.'''),
     md(f"""
-## Part A · Text in, numbers out {concept_tag(4)}
+## Part A · Text in, numbers out {concept_tag(6)}
 
 The offline **toy meaning** model is not a trained model: each dimension is a *meaning group* (refund, reversal and
 *wapas* share one), plus hashed word and letter features. Real models learn hundreds of such directions from data.
@@ -48,10 +48,10 @@ if EMBEDDING == embed.TOY:
         print(f"{name:13} means:", embed.explain(t))
         # What: Print each text's meaning according to the toy model. Why: see why similar texts get similar vectors.'''),
     md(f"""
-## Part B · How close are two meanings? {concept_tag(5)}
+## Part B · How close are two meanings? {concept_tag(7)}
 
 **Cosine similarity**: the angle between two vectors. 1 = same direction, 0 = unrelated. It's the same dot product
-attention uses to decide which tokens matter (LLM 3).
+attention uses to decide which tokens matter (LLM 15).
 
 **✏️ Exercise 1.** Write `cosine(a, b)`: the dot product divided by the product of the two lengths.
 """),
@@ -104,7 +104,7 @@ vector (it ignores codes and numbers; real models often blur them). Keyword sear
 print("cosine:", round(cosine(a, b), 3))
 # What: Print how similar they look. Why: nearly identical scores show why exact codes need keyword search too.'''),
     md(f"""
-## Part C · Fast search without checking every vector: HNSW {concept_tag(15)}
+## Part C · Fast search without checking every vector: HNSW {concept_tag(8)}
 
 Brute force compares the question with every vector: fine for 100 chunks, slow for 30,000 at 10 questions a
 second. **HNSW** builds layers of links: a few long-distance "motorway" links on top, every vector on the bottom
@@ -119,9 +119,9 @@ print("Vectors on each layer, bottom first:", h.layers())
     md("""
 At `ef=10` it compares about 6% of the vectors and still finds about 90% of the true 10 nearest; at `ef=80`, about
 23% and 98%. It's like
-quantization in the LLM track (LLM 25): a little less exact for a lot faster. Test that the right chunk is still found.
+quantization in the LLM track (LLM 23): a little less exact for a lot faster. Test that the right chunk is still found.
 
-## Part D · A vector database, with filters 🏷️ Concept 6: Vector databases
+## Part D · A vector database, with filters 🏷️ Concept 9: Vector databases
 
 A vector database stores each chunk's vector next to its text and **metadata**, and searches both. Filter
 *before* the vector search (pre-filter) and you get k allowed chunks. Filter *after* (post-filter) and the old
@@ -138,11 +138,11 @@ for mode in ("pre", "post"):
 print("no filter:", ", ".join(f"{c.label} ({c.meta['status']}, {c.meta['audience']})" for c, _ in db.search(bridge.ASHA, k=5)))
 # What: Print what an unfiltered search returns, with status and audience. Why: see the old and internal chunks a filter keeps out.'''),
     md(f"""
-## Part E · pgvector: vector search inside PostgreSQL {concept_tag(7)}
+## Part E · pgvector: vector search inside PostgreSQL {concept_tag(10)}
 
 ExampleBank already runs PostgreSQL. With the **pgvector** extension, vectors live in a column next to the rows
 they describe; one SQL query filters by metadata and orders by distance, and an HNSW index makes it fast. Like
-running an open model yourself (LLM 21): your data stays in your own database.
+running an open model yourself (LLM 5): your data stays in your own database.
 """),
     code('''print(store.PGVECTOR_SQL)
 # What: Print the SQL for the same search in Postgres with pgvector. Why: many teams use the database they already have.'''),

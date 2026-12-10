@@ -1,6 +1,6 @@
 # Lab 4 · Rewrite the query · a 15-minute guide for managers
 
-**Concepts covered:** 16 Query rewriting · 17 HyDE
+**Concepts covered:** 11 Query rewriting · 12 HyDE
 **You need:** the playground link. A Claude key (optional) makes the rewrites real, for a few cents.
 
 ## Why this matters to you
@@ -8,7 +8,7 @@ Customers don't type search queries. After *"I was charged twice for my electric
 take?"*, Asha writes *"and will I be told?"*. The subject, a duplicate bill payment, is in the conversation, not in
 her message, so search has nothing to match. Lab 4 decides **what to search for** before searching.
 
-## 1 · Follow-ups have no subject (5 min) · concept 16
+## 1 · Follow-ups have no subject (5 min) · concept 11
 Open **🔎 4-5 · Rewrite, retrieve & rank**. The customer's message is Asha's follow-up, and the conversation box
 holds her first question. Set **Rewrite the query** to *off* and click **Search**, then set it to *offline* and
 search again. The query becomes *"Will I be told about a duplicate bill payment?"* and the notification section
@@ -26,13 +26,13 @@ rewritten:
 > **Takeaway:** search doesn't see the conversation. A rewrite puts the subject back. Asha's section is still
 > 4th, and putting it first is reranking's job (Lab 5).
 
-## 2 · Rules or a model? (3 min) · concept 16
+## 2 · Rules or a model? (3 min) · concept 11
 The offline rewrite uses rules written for a few known subjects. A model can rewrite any conversation. With a key,
 choose a model in **Rewrite the query** and compare. Each rewrite is one more model call before search. With a
 small, fast model, rewriting 30% of 300,000 messages a day costs about $88 a month, plus a short wait each time.
 Rewrite only when there is a conversation to draw from.
 
-## 3 · HyDE: search with a pretend answer (5 min) · concept 17
+## 3 · HyDE: search with a pretend answer (5 min) · concept 12
 Questions and policies are written differently. HyDE asks a model to write a pretend answer, with no documents,
 and searches with that, because answers look like policies. Set **HyDE** to *offline* and search.
 

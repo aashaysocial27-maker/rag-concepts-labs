@@ -1,4 +1,4 @@
-"""Lab 2 · Chunk: concepts 3 (chunking strategies), 19 (parent-child) and 18 (contextual retrieval)."""
+"""Lab 2 · Chunk: concepts 3 (chunking strategies), 4 (parent-child) and 5 (contextual retrieval)."""
 from nbcommon import SETUP, code, colab_badge, concept_header, concept_tag, md, playground, quick_check
 
 NAME = "02_chunk"
@@ -95,7 +95,7 @@ for head, body in split_by_heading(pol12.text):
 ## Part B · Measure: what does each cut find, and what does it cost? {concept_tag(3)}
 
 Recall@5 is the share of the 40 test questions where a chunk containing the answer is in the top 5 (Lab 7).
-**Tokens read** is what the model reads per question: what you pay for (LLM 12).
+**Tokens read** is what the model reads per question: what you pay for (LLM 13).
 """),
     code('''cfgs = {s: pipeline.Config(chunking=s) for s in chunk.STRATEGIES}
 # What: Settings for every chunking strategy. Why: compare them all on the same test.
@@ -109,7 +109,7 @@ Read the two columns together. Bigger pieces score higher recall almost by defin
 that's the LLM capstone's bill. Very small pieces cut facts. The course documents are short excerpts, so differences
 are smaller than on real policies; the method is what matters: **measure recall and tokens for each size**.
 
-## Part C · Parent-child: search small, answer big {concept_tag(19)}
+## Part C · Parent-child: search small, answer big {concept_tag(4)}
 
 Children are single sentences (precise to search). Parents are pairs of sections, §1–§2, §3–§4, §5 (enough to
 answer). Search finds the child; the model reads the parent.
@@ -128,10 +128,10 @@ for c in p.context(hits)[:2]:   # What: Look at the top two sections sent. Why: 
     md("""
 The child sentence *"Duplicate bill payments are reversed within 5 working days of your report"* matched Asha's
 question; its parent §3–§4 also holds **§4 Notification**, so the model can answer *"and will I be told?"* from what
-it already has. That's LLM 4 again:
+it already has. That's LLM 12 again:
 spend the context window on the right neighbourhood, not on the whole document.
 
-## Part D · Contextual retrieval: give every chunk its context {concept_tag(18)}
+## Part D · Contextual retrieval: give every chunk its context {concept_tag(5)}
 
 §3 on its own says *"Duplicate bill payments are reversed…"*. It never mentions that it's about card and bill
 payments taken twice, or which policy it is. Prefix each chunk with a line of context before indexing it.
@@ -157,7 +157,7 @@ chunk of POL-12, so they compete with each other). That's why you measure the wh
 
 Here the prefix is written by a rule (document, title, section). Anthropic's *contextual retrieval* has a model
 write it from the whole document. That's one model call per chunk, 30,000 at ExampleBank, and each call sends the
-whole document. **Prompt caching (LLM 10)** makes it affordable: the document goes first and is cached, so the
+whole document. **Prompt caching (LLM 17)** makes it affordable: the document goes first and is cached, so the
 other chunks of the same document read it at the cached price.
 """),
     code('''for cached in (False, True):
